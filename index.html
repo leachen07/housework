@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家庭食谱规划</title>
+<style>
+
+/* ═══════════════════════════════════════
+   THEME VARIABLES — soft & airy only
+   只改配色与视觉，不改交互逻辑
+   ═══════════════════════════════════════ */
+:root{
+  --bg:#f6faf7;--sf:#ffffff;--sf2:#f1f7f2;--sf3:#e6efe7;
+  --bd:#dfe9e1;--bd2:#c8d8cb;
+  --tx:#24342a;--tx2:#55685a;--tx3:#8a9b8d;
+  --p1:#9bb8a0;--p2:#86a28b;
+  --hg1:#a9c2ae;--hg2:#93af98;
+  --tab-c:#6e8e74;
+  --rd:#a85763;--rd-bg:#fff5f6;--rd-b:#efc5cb;
+  --shadow-sm:0 1px 2px rgba(31,45,36,.04),0 4px 14px rgba(31,45,36,.04);
+  --shadow-md:0 8px 28px rgba(31,45,36,.06);
+}
+/* GREEN — 食谱库 */
+body[data-theme="lib"]{
+  --bg:#f6faf7;--sf:#ffffff;--sf2:#f1f7f2;--sf3:#e6efe7;
+  --bd:#dfe9e1;--bd2:#c8d8cb;
+  --tx:#24342a;--tx2:#55685a;--tx3:#8a9b8d;
+  --p1:#9bb8a0;--p2:#86a28b;
+  --hg1:#a9c2ae;--hg2:#93af98;--tab-c:#6e8e74;
+}
+/* LILAC — 本周食谱 */
+body[data-theme="plan"]{
+  --bg:#f8f7fb;--sf:#ffffff;--sf2:#f3f1f8;--sf3:#e8e3f0;
+  --bd:#e3ddec;--bd2:#cdc3db;
+  --tx:#30263d;--tx2:#665a76;--tx3:#988da7;
+  --p1:#b5aac7;--p2:#9d91b4;
+  --hg1:#c0b6d0;--hg2:#aa9fc0;--tab-c:#85739b;
+}
+/* BLUSH — 购物清单 */
+body[data-theme="shop"]{
+  --bg:#fff8f7;--sf:#ffffff;--sf2:#fff2f1;--sf3:#f8e3e0;
+  --bd:#f0dfdc;--bd2:#dfc5c1;
+  --tx:#3b2b2c;--tx2:#786566;--tx3:#af9a9b;
+  --p1:#d3aaa6;--p2:#bc938f;
+  --hg1:#dcbbb7;--hg2:#cfa5a0;--tab-c:#b37e79;
+}
+
+/* ═══════════════════════════════════════
+   BASE
+   ═══════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  background:linear-gradient(180deg,var(--bg) 0%, #fbfcfb 100%);
+  color:var(--tx);
+  font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  font-size:14px;display:flex;flex-direction:column;
+  transition:background .35s ease,color .25s ease;
+}
+
+/* HEADER */
+.hdr{
+  height:54px;
+  background:linear-gradient(135deg,var(--hg1),var(--hg2));
+  display:flex;align-items:center;padding:0 18px;gap:10px;flex-shrink:0;
+  transition:background .35s ease;
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset, var(--shadow-sm);
+}
+.hdr h1{font-size:16px;font-weight:700;color:#fff;flex:1;letter-spacing:.2px}
+.hdr-title{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.hdr-title h1{flex:0 1 auto;min-width:0}
+.hdr-edit{border:none;background:none;color:rgba(255,255,255,.92);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;line-height:1;padding:0;transition:opacity .2s ease,transform .15s ease}
+.hdr-edit:hover{opacity:.78}
+.hdr-edit:active{transform:scale(.96)}
+.hdr-tag{
+  font-size:11px;background:rgba(255,255,255,.22);color:#fff;
+  border:1px solid rgba(255,255,255,.36);border-radius:999px;
+  padding:4px 10px;backdrop-filter:blur(4px)
+}
+
+/* TABS */
+.tabs{
+  height:52px;background:rgba(255,255,255,.78);
+  border-bottom:1px solid var(--bd);display:flex;flex-shrink:0;gap:8px;
+  padding:0 10px;align-items:flex-end;
+  transition:background .35s ease;border-top:1px solid rgba(255,255,255,.3);
+  backdrop-filter:blur(10px)
+}
+.tab-wrap{
+  flex:1;min-width:0;display:flex;align-items:stretch;position:relative;
+  border-radius:14px 14px 0 0;overflow:hidden
+}
+.tab-wrap.dragging{opacity:.45}
+.tab-wrap.drag-over{outline:1px dashed var(--bd2);outline-offset:-6px}
+.tab{
+  width:100%;border:none;background:none;font-family:inherit;font-size:14px;font-weight:500;
+  color:var(--tx2);cursor:pointer;border-bottom:2px solid transparent;
+  transition:color .25s,border-color .25s,background .2s; padding:0 36px 0 14px;height:44px;text-align:left
+}
+.tab:hover{background:rgba(255,255,255,.35)}
+.tab.active{color:var(--tab-c);border-bottom-color:var(--tab-c);font-weight:700;background:rgba(255,255,255,.55)}
+.tab-edit{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;
+  border:none;border-radius:999px;background:transparent;color:var(--tx3);cursor:pointer;font-size:12px
+}
+.tab-edit:hover{background:var(--sf2);color:var(--tab-c)}
+.tab-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* CONTENT */
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.panel{display:none;flex:1;overflow:hidden}.panel.active{display:flex}
+
+/* BUTTONS & INPUTS */
+.btn{
+  font-size:13px;padding:7px 14px;border:1px solid var(--bd2);border-radius:10px;
+  background:var(--sf);color:var(--tx);cursor:pointer;font-family:inherit;white-space:nowrap;
+  transition:background .2s,border-color .2s,transform .12s,box-shadow .2s;
+  box-shadow:var(--shadow-sm)
+}
+.btn:hover{background:var(--sf2);border-color:var(--p1)}
+.btn:active{opacity:.88;transform:translateY(1px)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn-p{background:var(--p1);color:#fff;border-color:var(--p1);font-weight:600}
+.btn-p:hover:not(:disabled){background:var(--p2);border-color:var(--p2)}
+.btn-d{color:var(--rd);border-color:var(--rd-b);background:#fff}
+.btn-d:hover{background:var(--rd-bg);border-color:#e7b1ba}
+.btn-xs{font-size:12px;padding:4px 10px}
+.inp{
+  font-size:13px;padding:7px 10px;border:1px solid var(--bd2);border-radius:10px;
+  background:var(--sf2);color:var(--tx);outline:none;font-family:inherit;
+  transition:border-color .2s,background .2s,box-shadow .2s
+}
+.inp:focus{border-color:var(--p1);background:var(--sf);box-shadow:0 0 0 3px rgba(155,184,160,.12)}
+
+/* ═══════════════════════════════════════
+   FOOD LIBRARY
+   ═══════════════════════════════════════ */
+#p-lib{flex-direction:row}
+.lib-sb{
+  width:184px;background:rgba(255,255,255,.7);border-right:1px solid var(--bd);
+  display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;
+  transition:background .35s;backdrop-filter:blur(10px)
+}
+.sb-hd{
+  padding:12px 14px 9px;border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0
+}
+.sb-hd span{font-size:12px;color:var(--tx3);font-weight:600}
+.cat-nav{flex:1;overflow-y:auto;padding:6px}
+.cat-item{
+  display:flex;align-items:center;padding:10px 12px;cursor:pointer;position:relative;gap:7px;
+  user-select:none;transition:background .15s,border-color .15s; border-radius:12px; margin-bottom:4px
+}
+.cat-item:hover{background:var(--sf2)}
+.cat-item.on{background:var(--sf2);box-shadow:inset 0 0 0 1px rgba(155,184,160,.18)}
+.cat-item.on::before{
+  content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--p1);border-radius:0 3px 3px 0
+}
+.cat-item.drag-over{border-top:2px solid var(--p1)}
+.dh{color:var(--tx3);font-size:13px;cursor:grab;flex-shrink:0}
+.cat-name{font-size:13px;font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-item.on .cat-name{color:var(--p2);font-weight:700}
+.cat-cnt{
+  font-size:11px;color:var(--tx3);background:var(--sf3);border-radius:999px;
+  padding:1px 8px;flex-shrink:0
+}
+.cat-item.on .cat-cnt{background:#edf4ee;color:var(--p2)}
+.sb-ft{padding:10px 12px;border-top:1px solid var(--bd);flex-shrink:0}
+.sb-ft button{
+  width:100%;font-size:13px;padding:8px;border:1px dashed var(--bd2);border-radius:10px;
+  background:none;color:var(--tx3);cursor:pointer;font-family:inherit;transition:.2s
+}
+.sb-ft button:hover{border-color:var(--p1);color:var(--p1);background:var(--sf2)}
+.lib-main{
+  flex:1;overflow-y:auto;padding:18px;min-width:0;display:flex;flex-direction:column;gap:14px
+}
+.lib-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lib-hd h2{font-size:17px;font-weight:700;flex:1}
+.sort-row{display:flex;gap:6px}
+.sort-btn{
+  font-size:12px;padding:4px 10px;border:1px solid var(--bd2);border-radius:999px;background:#fff;
+  color:var(--tx3);cursor:pointer;font-family:inherit;transition:.2s
+}
+.sort-btn.on{background:var(--sf2);border-color:var(--p1);color:var(--p2)}
+.dish-grid{display:flex;flex-wrap:wrap;gap:9px;min-height:36px}
+.dchip{
+  font-size:13px;padding:6px 12px;border-radius:999px;background:var(--sf);border:1px solid var(--bd);
+  display:flex;align-items:center;gap:5px;cursor:pointer;transition:all .12s;user-select:none;
+  box-shadow:var(--shadow-sm)
+}
+.dchip:hover{border-color:var(--p1);background:var(--sf2);transform:translateY(-1px)}
+.dchip .ddh{color:var(--tx3);font-size:11px;cursor:grab}
+.dchip .dx{
+  font-size:11px;color:var(--tx3);width:16px;height:16px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;cursor:pointer
+}
+.dchip .dx:hover{background:var(--rd-bg);color:var(--rd)}
+.dchip .dico{font-size:10px;color:var(--p1)}
+.add-dish-row{display:flex;gap:8px}.add-dish-row .inp{flex:1}
+.new-cat-bar{
+  background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:12px 13px;
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow-sm)
+}
+.new-cat-bar label{font-size:13px;color:var(--p2);font-weight:600;white-space:nowrap}
+.new-cat-bar .inp{flex:1;min-width:120px}
+.empty-tip{color:var(--tx3);font-size:13px}
+
+/* ═══════════════════════════════════════
+   DETAIL PANEL
+   ═══════════════════════════════════════ */
+.d-ov{position:absolute;inset:0;background:rgba(30,38,32,.18);display:none;z-index:40;backdrop-filter:blur(2px)}
+.d-pn{
+  position:absolute;right:0;top:0;bottom:0;width:360px;background:var(--sf);
+  border-left:1px solid var(--bd);transform:translateX(100%);transition:transform .25s ease;
+  z-index:50;display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow-md)
+}
+.d-pn.open{transform:translateX(0)}
+.d-hd{
+  padding:13px 16px;border-bottom:1px solid rgba(255,255,255,.18);display:flex;align-items:center;gap:8px;
+  flex-shrink:0;background:linear-gradient(135deg,var(--hg1),var(--hg2))
+}
+.d-hd h3{font-size:15px;font-weight:700;flex:1;color:#fff}
+.d-hd .btn{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.24);color:#fff;box-shadow:none}
+.d-hd .btn:hover{background:rgba(255,255,255,.28)}
+.d-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px;background:var(--sf)}
+.d-sec h4{
+  font-size:11px;font-weight:700;color:var(--tx3);letter-spacing:.6px;margin-bottom:8px;text-transform:uppercase
+}
+.img-up{
+  width:100%;height:140px;border:1.5px dashed var(--bd2);border-radius:14px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;background:var(--sf2);
+  transition:border-color .2s,background .2s
+}
+.img-up:hover{border-color:var(--p1);background:#f7faf7}
+.img-up img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.img-up-lbl{font-size:13px;color:var(--tx3);text-align:center;line-height:2;position:relative;z-index:1}
+.img-file{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ing-list{display:flex;flex-direction:column;gap:7px}
+.ing-row{display:flex;gap:6px;align-items:center}
+.ing-row .inp{flex:2}.ing-row .inp.sm{flex:1}
+.ing-del{color:var(--tx3);cursor:pointer;padding:4px;border-radius:6px;font-size:13px}
+.ing-del:hover{color:var(--rd);background:var(--rd-bg)}
+.step-list{display:flex;flex-direction:column;gap:8px}
+.step-row{display:flex;gap:8px;align-items:flex-start}
+.step-num{
+  width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;
+  font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:5px
+}
+.step-ta{
+  flex:1;font-size:13px;padding:8px 10px;border:1px solid var(--bd2);border-radius:10px;background:var(--sf2);
+  color:var(--tx);outline:none;font-family:inherit;resize:none;min-height:56px;line-height:1.5
+}
+.step-ta:focus{border-color:var(--p1);box-shadow:0 0 0 3px rgba(155,184,160,.12)}
+.step-del{color:var(--tx3);cursor:pointer;padding:4px;border-radius:6px;font-size:13px;margin-top:4px}
+.step-del:hover{color:var(--rd);background:var(--rd-bg)}
+
+/* ═══════════════════════════════════════
+   WEEKLY PLAN
+   ═══════════════════════════════════════ */
+#p-plan{overflow-y:auto;padding:16px 18px;flex-direction:column;gap:12px}
+.gen-bar,.settings-bar{
+  background:var(--sf);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--shadow-sm)
+}
+.gen-bar{
+  display:flex;gap:10px;align-items:center;padding:12px 14px;flex-wrap:wrap;flex-shrink:0
+}
+.gen-bar p{font-size:13px;color:var(--tx2);flex:1;min-width:120px}
+.err-box{
+  font-size:13px;color:var(--rd);background:var(--rd-bg);border:1px solid var(--rd-b);
+  border-radius:12px;padding:10px 12px;line-height:1.5
+}
+.settings-bar{
+  padding:11px 14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;flex-shrink:0
+}
+.sg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sg-lbl{font-size:12px;color:var(--tx2);font-weight:600;white-space:nowrap}
+.seg{
+  display:flex;border:1px solid var(--bd2);border-radius:10px;overflow:hidden;background:var(--sf2)
+}
+.seg-btn{
+  font-size:12px;padding:5px 11px;border:none;background:none;color:var(--tx2);cursor:pointer;
+  font-family:inherit;border-right:1px solid var(--bd2)
+}
+.seg-btn:last-child{border-right:none}
+.seg-btn.on{background:var(--p1);color:#fff;font-weight:600}
+.day-tgls{display:flex;gap:5px}
+.dtgl{
+  font-size:12px;width:29px;height:29px;border-radius:50%;border:1px solid var(--bd2);background:#fff;color:var(--tx2);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:500;transition:all .15s;
+  box-shadow:var(--shadow-sm)
+}
+.dtgl.on{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border-color:var(--p1)}
+.plan-stat-bar{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.stat-chip{
+  font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--bd);
+  background:var(--sf2);color:var(--tx2)
+}
+.stat-chip.good{background:#eff9f1;color:#4d7a58;border-color:#c6e3cb}
+.stat-chip.warn{background:#fff9ef;color:#9a7a2b;border-color:#ead8a8}
+.stat-chip.theme{background:var(--sf2);color:var(--p2);border-color:var(--bd2)}
+
+/* Plan table */
+.table-outer{
+  border:1px solid var(--bd);border-radius:18px;overflow:hidden;flex-shrink:0;background:#fff;box-shadow:var(--shadow-sm)
+}
+.table-wrap{overflow-x:auto}
+.plan-table{width:100%;border-collapse:collapse;min-width:560px}
+.plan-table thead tr{background:linear-gradient(90deg,#c2b8d2 0%,#ebe6f3 100%)}
+.plan-table thead th{
+  color:#473857;padding:10px 12px;font-size:12px;font-weight:700;text-align:center;
+  border-right:1px solid rgba(255,255,255,.5);white-space:nowrap
+}
+.plan-table thead th:first-child{text-align:left;width:86px}
+.plan-table thead th:nth-child(2){width:96px}
+.plan-table thead th:nth-child(3){width:68px}
+.plan-table thead th:last-child{border-right:none}
+.plan-table .day-first td{border-top:1.5px solid #ddd4e8}
+.plan-table tr:first-child td{border-top:none !important}
+/* date cell */
+.owner-cell{
+  background:#f8f5fc;
+  border-right:1px solid #ddd4e8;
+  padding:10px 8px;
+  vertical-align:middle;
+  text-align:center;
+  min-width:96px
+}
+.owner-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:100%}
+.owner-name{font-size:13px;font-weight:700;color:#6d5b88;line-height:1.3;word-break:break-word;text-align:center;max-width:72px}
+.owner-edit{border:none;background:none;color:#9a89b4;cursor:pointer;font-size:16px;line-height:1;padding:0;transition:opacity .2s ease,transform .15s ease}
+.owner-edit:hover{opacity:.78}
+.owner-edit:active{transform:scale(.96)}
+.date-cell{
+  background:#f5f2fa;border-right:1px solid #e3ddec;padding:10px 8px;vertical-align:middle;text-align:center;min-width:56px
+}
+.day-name{font-size:13px;font-weight:700;color:#7d6a96}
+.buy-ico{font-size:14px;margin:3px 0}
+.new-cnt{font-size:11px;color:#a597b5}
+/* category label cell */
+.nut-cell{
+  padding:8px 8px;border-right:1px solid #e3ddec;vertical-align:middle;text-align:center;width:68px
+}
+.nut-badge{
+  font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;display:inline-block;white-space:nowrap
+}
+/* food cell */
+.food-cell{
+  padding:7px 8px;border-right:1px solid #e3ddec;vertical-align:top;min-height:48px;min-width:140px
+}
+.food-cell:last-child{border-right:none}
+/* PROTEIN */
+.row-pt .date-cell,.row-pt .nut-cell,.row-pt .food-cell{background:#f3eff8}
+.row-pt.day-first .date-cell{background:#efe9f7}
+.nut-pt{background:#e3dced;color:#634a80}
+.ftag-pt{background:#e6e0ef;color:#634a80}
+/* VEGFRUIT */
+.row-vg .date-cell,.row-vg .nut-cell,.row-vg .food-cell{background:#fffdf4}
+.nut-vg{background:#f6efc4;color:#7a6630}
+.ftag-vg{background:#f7efc8;color:#7a6630}
+/* CARB */
+.row-cb .date-cell,.row-cb .nut-cell,.row-cb .food-cell{background:#f7f4fb}
+.nut-cb{background:#d9d0e6;color:#4d3f63}
+.ftag-cb{background:#ded6ea;color:#4d3f63}
+/* food tags */
+.ftag{
+  font-size:12px;padding:3px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:3px;
+  margin:2px 2px 2px 0;border:1px solid rgba(255,255,255,.5)
+}
+.ftag .fx{font-size:10px;cursor:pointer;opacity:.6;padding:1px 2px;border-radius:3px}
+.ftag .fx:hover{opacity:1}
+/* add button */
+.add-food-btn{
+  font-size:14px;color:#998bae;width:24px;height:24px;padding:0;border-radius:999px;border:1px dashed #d4cadf;cursor:pointer;
+  white-space:nowrap;margin:2px 0;background:none;font-family:inherit;transition:.2s;
+  display:inline-flex;align-items:center;justify-content:center;line-height:1
+}
+.add-food-btn:hover{border-color:#b5a4cb;color:#7a5aa0;background:#f4eff9}
+.food-actions{display:inline-flex;align-items:center;gap:4px;margin:2px 0;vertical-align:middle}
+.manual-food-btn{font-size:11px;color:#998bae;padding:2px 8px;border-radius:999px;border:1px dashed #d4cadf;cursor:pointer;white-space:nowrap;background:none;font-family:inherit;transition:.2s;line-height:1.4}
+.manual-food-btn:hover{border-color:#b5a4cb;color:#7a5aa0;background:#f4eff9}
+.limit-note{display:inline-block;margin-left:8px;font-size:11px;color:var(--p2);background:var(--sf2);border:1px solid var(--bd);border-radius:999px;padding:1px 8px;font-weight:700}
+.limit-note.muted{color:var(--tx3);font-weight:600}
+/* inline edit */
+.cell-inp-row{display:flex;gap:4px;margin-top:3px;width:100%}
+.cell-inp{
+  font-size:12px;padding:4px 7px;border:1px solid #cdbfdd;border-radius:9px;background:#fff;color:#2f2340;
+  outline:none;font-family:inherit;flex:1;min-width:0
+}
+.cell-ok{
+  font-size:11px;padding:4px 8px;border:none;border-radius:9px;background:#b5a4cb;color:#fff;cursor:pointer;white-space:nowrap;font-family:inherit
+}
+.spin{
+  display:inline-block;width:14px;height:14px;border:2px solid var(--bd2);border-top-color:var(--p1);
+  border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{text-align:center;padding:2.5rem;color:var(--tx2);font-size:14px}
+.week-date-input{min-width:150px}
+.week-range{font-size:12px;color:var(--tx3)}
+.date-note{font-size:11px;color:#8f80a4;margin-top:2px}
+.day-band-even .date-cell{background:linear-gradient(180deg,#e8e0f4 0%,#f2edf8 100%)}
+.day-band-odd .date-cell{background:linear-gradient(180deg,#f4eefb 0%,#faf7fd 100%)}
+.day-band-even .nut-cell,.day-band-even .food-cell{box-shadow:inset 0 0 0 9999px rgba(148,124,182,.03)}
+.day-band-odd .nut-cell,.day-band-odd .food-cell{box-shadow:inset 0 0 0 9999px rgba(255,255,255,.22)}
+.day-first.day-band-even td{border-top:8px solid #e7ddf3}
+.day-first.day-band-odd td{border-top:8px solid #f1ebf9}
+.past-day td{filter:grayscale(.12);opacity:.58}
+.past-day .ftag{opacity:.8}
+
+/* ═══════════════════════════════════════
+   SHOPPING LIST
+   ═══════════════════════════════════════ */
+#p-shop{overflow-y:auto;padding:16px 18px;flex-direction:column;gap:14px}
+.shop-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex-shrink:0}
+.shop-hd p{font-size:13px;color:var(--tx2);flex:1}
+.period-sec{
+  background:var(--sf);border:1px solid var(--bd);border-radius:16px;overflow:hidden;flex-shrink:0;box-shadow:var(--shadow-sm)
+}
+.period-hd{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;
+  background:linear-gradient(90deg,#fff4f2,#fff9f8);border-bottom:1px solid #f0dfdc
+}
+.period-hd h4{font-size:13px;font-weight:700;flex:1;color:#b07b76}
+.period-range{font-size:12px;color:#ad9698}
+.period-rows{display:flex;flex-direction:column;padding:8px 12px 12px;gap:10px}
+.period-row{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid #f5ebe8;padding:4px 0 10px}
+.period-row:last-child{border-bottom:none;padding-bottom:0}
+.period-row-label{width:68px;flex-shrink:0;font-size:12px;font-weight:700;color:#c09692;line-height:34px}
+.period-row-items{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+.shop-chip{
+  border:1px solid #ead7d4;background:#fff;border-radius:999px;padding:8px 12px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:13px;color:var(--tx);
+  transition:all .15s ease;box-shadow:var(--shadow-sm)
+}
+.shop-chip:hover{border-color:#d9b8b3;background:#fff7f6;transform:translateY(-1px)}
+.shop-chip.done{text-decoration:line-through;opacity:.42}
+.shop-chip .chk{
+  width:14px;height:14px;border:1.5px solid #e0c7c3;border-radius:4px;flex-shrink:0;transition:all .15s;background:#fff
+}
+.shop-chip.done .chk{background:linear-gradient(135deg,#d3aaa6,#edd3d0);border-color:#d3aaa6}
+.empty{text-align:center;padding:2.5rem;color:var(--tx3);font-size:14px}
+
+
+
+/* ═══════════════════════════════════════
+   FOOD PICKER
+   ═══════════════════════════════════════ */
+.pick-ov{position:fixed;inset:0;background:rgba(34,42,36,.22);backdrop-filter:blur(2px);display:none;z-index:80}
+.pick-pn{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%) scale(.98);width:min(720px,92vw);max-height:min(78vh,760px);background:var(--sf);border:1px solid var(--bd);border-radius:18px;box-shadow:0 18px 50px rgba(63,85,68,.16);display:none;z-index:90;overflow:hidden}
+.pick-pn.open{display:flex;flex-direction:column;transform:translate(-50%,-50%) scale(1)}
+.pick-hd{padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--hg1),var(--hg2))}
+.pick-hd h3{font-size:15px;font-weight:700;color:#fff;flex:1}
+.pick-hd .btn{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.35);color:#fff}
+.pick-hd .btn:hover{background:rgba(255,255,255,.34)}
+.pick-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px;overflow:auto;background:var(--sf)}
+.pick-meta{font-size:12px;color:var(--tx2)}
+.pick-search{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pick-search .inp{flex:1;min-width:180px}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap}
+.filter-chip{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--bd2);background:var(--sf2);color:var(--tx2);cursor:pointer}
+.filter-chip.on{background:var(--p1);border-color:var(--p1);color:#fff}
+.pick-count{font-size:12px;color:var(--tx3)}
+.pick-list{display:flex;flex-wrap:wrap;gap:8px}
+.pick-item{border:1px solid var(--bd);border-radius:999px;background:var(--sf);padding:8px 12px;cursor:pointer;transition:all .16s ease;display:inline-flex;align-items:center;gap:8px;min-height:auto;font-family:inherit}
+.pick-item:hover{border-color:var(--p1);background:var(--sf2);transform:translateY(-1px)}
+.pick-item strong{font-size:13px;color:var(--tx)}
+.pick-tag{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--sf3);color:var(--tx2)}
+.pick-empty{padding:20px 8px;text-align:center;color:var(--tx3);font-size:13px}
+@media(max-width:560px){
+  .pick-pn{width:100vw;max-width:none;height:82vh;max-height:none;left:0;top:auto;bottom:0;transform:translateY(100%);border-radius:18px 18px 0 0}
+  .pick-pn.open{transform:translateY(0)}
+}
+
+/* ═══════════════════════════════════════
+   MOBILE
+   ═══════════════════════════════════════ */
+@media(max-width:560px){
+  .hdr h1{font-size:15px}.hdr-tag{display:none}
+  .tabs{padding:0 6px;gap:6px;height:50px}
+  .tab{font-size:13px;padding-left:10px;padding-right:28px}
+  .tab-edit{right:5px}
+  #p-lib{flex-direction:column}
+  .lib-sb{width:100%;border-right:none;border-bottom:1px solid var(--bd);flex-shrink:0}
+  .sb-hd{display:none}
+  .cat-nav{
+    flex-direction:row;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:8px 10px;display:flex;gap:6px;flex:none
+  }
+  .cat-nav::-webkit-scrollbar{height:0}
+  .cat-item{
+    display:inline-flex;padding:6px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);flex-shrink:0;margin-bottom:0
+  }
+  .cat-item::before,.dh{display:none}
+  .cat-item.on{background:var(--p1);border-color:var(--p1)}
+  .cat-item.on .cat-name{color:#fff}
+  .cat-item.on .cat-cnt{color:rgba(255,255,255,.85);background:rgba(255,255,255,.2)}
+  .sb-ft{padding:4px 10px 8px;border-top:none}
+  .sb-ft button{padding:6px;font-size:12px}
+  .lib-main{padding:12px;gap:12px}
+  .d-pn{right:0;left:0;top:auto;width:100%;height:88%;transform:translateY(100%)}
+  .d-pn.open{transform:translateY(0)}
+  .settings-bar{gap:8px}
+  .period-row{flex-direction:column;gap:6px}
+  .period-row-label{width:auto;line-height:1.5}
+}
+
+
+/* ===== v12 polish overrides ===== */
+.tabs{justify-content:stretch}
+.tab-wrap{
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:0 12px;
+}
+.tab-wrap:hover{background:rgba(255,255,255,.35)}
+.tab-wrap.active{background:rgba(255,255,255,.58);box-shadow:0 1px 0 rgba(255,255,255,.45) inset}
+.tab{
+  width:auto;
+  max-width:calc(100% - 24px);
+  padding:0;
+  height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  border-bottom:none;
+  flex:0 1 auto;
+}
+.tab.active{background:none;border-bottom:none}
+.tab-edit{
+  position:static;
+  transform:none;
+  width:20px;height:20px;
+  flex:0 0 auto;
+  margin-top:1px;
+}
+.tab-wrap.active .tab-edit{color:var(--tab-c)}
+
+.settings-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+}
+.settings-main{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+  flex:1;
+  min-width:0;
+}
+.settings-main .sg{
+  padding-right:16px;
+  margin-right:2px;
+  border-right:1px solid var(--bd);
+}
+.settings-main .sg:last-child{
+  padding-right:0;
+  margin-right:0;
+  border-right:none;
+}
+.settings-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-shrink:0;
+}
+.settings-actions .btn{min-width:96px;justify-content:center}
+.gen-tip{padding:12px 16px}
+.gen-tip p{min-width:0}
+.week-date-input{min-width:168px}
+.week-range{font-weight:600;color:var(--tx3)}
+
+.day-theme-0 .date-cell{background:linear-gradient(180deg,#e2d7f0 0%,#efe7f7 100%)}
+.day-theme-1 .date-cell{background:linear-gradient(180deg,#ede4f8 0%,#f6f0fb 100%)}
+.day-theme-2 .date-cell{background:linear-gradient(180deg,#e7def3 0%,#f1e9f8 100%)}
+.day-theme-3 .date-cell{background:linear-gradient(180deg,#f1e9fa 0%,#faf5fd 100%)}
+.day-theme-4 .date-cell{background:linear-gradient(180deg,#e5dbf2 0%,#efe6f7 100%)}
+.day-theme-5 .date-cell{background:linear-gradient(180deg,#ece4f7 0%,#f6f0fb 100%)}
+.day-theme-6 .date-cell{background:linear-gradient(180deg,#e8def4 0%,#f1e8f8 100%)}
+.day-theme-0 .nut-cell,.day-theme-0 .food-cell{box-shadow:inset 0 0 0 9999px rgba(127,95,170,.05)}
+.day-theme-1 .nut-cell,.day-theme-1 .food-cell{box-shadow:inset 0 0 0 9999px rgba(180,156,214,.07)}
+.day-theme-2 .nut-cell,.day-theme-2 .food-cell{box-shadow:inset 0 0 0 9999px rgba(143,112,184,.05)}
+.day-theme-3 .nut-cell,.day-theme-3 .food-cell{box-shadow:inset 0 0 0 9999px rgba(198,181,224,.10)}
+.day-theme-4 .nut-cell,.day-theme-4 .food-cell{box-shadow:inset 0 0 0 9999px rgba(118,96,160,.05)}
+.day-theme-5 .nut-cell,.day-theme-5 .food-cell{box-shadow:inset 0 0 0 9999px rgba(180,156,214,.06)}
+.day-theme-6 .nut-cell,.day-theme-6 .food-cell{box-shadow:inset 0 0 0 9999px rgba(142,113,181,.05)}
+.day-first.day-theme-0 td{border-top:10px solid #ddd0ed}
+.day-first.day-theme-1 td{border-top:10px solid #eadff6}
+.day-first.day-theme-2 td{border-top:10px solid #e3d7f1}
+.day-first.day-theme-3 td{border-top:10px solid #f0e7f9}
+.day-first.day-theme-4 td{border-top:10px solid #dfd2ee}
+.day-first.day-theme-5 td{border-top:10px solid #ebe1f6}
+.day-first.day-theme-6 td{border-top:10px solid #e5daf2}
+.date-cell{min-width:74px}
+.owner-cell{min-width:92px}
+.date-note{margin-top:6px}
+.buy-ico{margin:7px 0 5px}
+
+@media(max-width:900px){
+  .settings-bar{align-items:flex-start}
+  .settings-actions{width:100%;justify-content:flex-start}
+}
+@media(max-width:560px){
+  .tab-wrap{padding:0 8px;gap:4px}
+  .tab{font-size:13px;max-width:calc(100% - 20px)}
+  .tab-edit{width:18px;height:18px}
+  .settings-main{gap:10px}
+  .settings-main .sg{padding-right:0;margin-right:0;border-right:none;width:100%}
+  .settings-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .settings-actions .btn{min-width:0;width:100%}
+}
+
+
+/* ===== v17 structured cookbook layout ===== */
+.lib-sb{width:210px;padding:0 10px 12px;gap:10px;background:rgba(255,255,255,.78)}
+.lib-level{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:10px;box-shadow:var(--shadow-sm)}
+.level-title{font-size:11px;font-weight:700;color:var(--tx3);letter-spacing:.5px;margin:0 2px 8px}
+.meal-nav,.sub-nav{display:flex;flex-direction:column;gap:7px}
+.meal-tab,.sub-tab{border:1px solid var(--bd);background:var(--sf2);border-radius:13px;padding:9px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--tx2);font-family:inherit;cursor:pointer;transition:all .18s ease;text-align:left}
+.meal-tab span,.sub-tab span{font-size:13px;font-weight:600}
+.meal-tab em,.sub-tab em{font-style:normal;font-size:11px;color:var(--tx3);background:rgba(255,255,255,.7);border:1px solid var(--bd);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.meal-tab:hover,.sub-tab:hover{border-color:var(--p1);background:#fff;transform:translateY(-1px)}
+.meal-tab.on,.sub-tab.on{background:linear-gradient(135deg,var(--p1),var(--p2));border-color:var(--p1);color:#fff;box-shadow:0 8px 18px rgba(84,105,90,.12)}
+.meal-tab.on em,.sub-tab.on em{color:rgba(255,255,255,.9);background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.25)}
+.structured-lib-hd{align-items:flex-end}
+.structured-lib-hd>div:first-child{flex:1;min-width:180px}
+.lib-breadcrumb{font-size:12px;color:var(--tx3);margin-bottom:4px;font-weight:600}
+@media(max-width:560px){
+  .lib-sb{width:100%;padding:8px 10px;gap:8px;display:grid;grid-template-columns:1fr;max-height:none}
+  .lib-level{padding:9px;border-radius:14px}
+  .meal-nav,.sub-nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:1px}
+  .meal-tab,.sub-tab{flex:0 0 auto;min-width:92px;justify-content:center;gap:6px;padding:7px 10px}
+  .meal-tab em,.sub-tab em{display:none}
+}
+
+
+
+/* ===== v18 drawer-style cookbook sidebar ===== */
+.lib-sb{
+  width:242px;
+  padding:12px;
+  gap:10px;
+  background:rgba(255,255,255,.72);
+  border-right:1px solid var(--bd);
+}
+.drawer-sb-hd{
+  padding:6px 4px 10px;
+  border-bottom:none;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+}
+.drawer-sb-hd span{font-size:13px;color:var(--tx2);font-weight:800}
+.drawer-sb-hd small{font-size:11px;color:var(--tx3);font-weight:500}
+.drawer-nav{
+  flex:1;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:0 2px 6px;
+}
+.drawer-group{
+  border:1px solid var(--bd);
+  border-radius:18px;
+  overflow:hidden;
+  background:rgba(255,255,255,.78);
+  box-shadow:var(--shadow-sm);
+  transition:border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.drawer-group:hover{border-color:var(--bd2);box-shadow:0 8px 22px rgba(31,45,36,.05)}
+.drawer-group.on{border-color:rgba(155,184,160,.45);background:#fff;box-shadow:0 10px 26px rgba(31,45,36,.06)}
+.drawer-head{
+  width:100%;
+  border:none;
+  background:linear-gradient(180deg,#fff 0%,var(--sf2) 100%);
+  color:var(--tx);
+  cursor:pointer;
+  font-family:inherit;
+  display:grid;
+  grid-template-columns:1fr auto auto;
+  align-items:center;
+  gap:8px;
+  padding:13px 12px;
+  text-align:left;
+}
+.drawer-group.on .drawer-head{
+  background:linear-gradient(135deg,var(--p1),var(--p2));
+  color:#fff;
+}
+.drawer-title{font-size:14px;font-weight:800;letter-spacing:.2px}
+.drawer-count{
+  font-size:11px;
+  color:var(--tx3);
+  background:rgba(255,255,255,.7);
+  border:1px solid var(--bd);
+  border-radius:999px;
+  padding:2px 8px;
+  white-space:nowrap;
+}
+.drawer-group.on .drawer-count{color:rgba(255,255,255,.92);background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.25)}
+.drawer-arrow{
+  font-size:22px;
+  line-height:1;
+  color:var(--tx3);
+  transition:transform .18s ease,color .18s ease;
+  transform:rotate(0deg);
+  margin-top:-1px;
+}
+.drawer-group.on .drawer-arrow{color:rgba(255,255,255,.88);transform:rotate(90deg)}
+.drawer-sub{
+  display:none;
+  flex-direction:column;
+  gap:7px;
+  padding:10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.82),var(--sf2));
+  border-top:1px solid var(--bd);
+}
+.drawer-group.on .drawer-sub{display:flex}
+.drawer-subitem{
+  width:100%;
+  border:1px solid transparent;
+  background:rgba(255,255,255,.65);
+  color:var(--tx2);
+  border-radius:13px;
+  padding:9px 10px;
+  cursor:pointer;
+  font-family:inherit;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  transition:background .16s ease,border-color .16s ease,transform .12s ease;
+}
+.drawer-subitem:hover{background:#fff;border-color:var(--bd2);transform:translateX(2px)}
+.drawer-subitem span{font-size:13px;font-weight:700}
+.drawer-subitem em{font-style:normal;font-size:11px;color:var(--tx3);background:var(--sf3);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.drawer-subitem.on{background:#fff;border-color:var(--p1);color:var(--p2);box-shadow:inset 0 0 0 1px rgba(155,184,160,.14)}
+.drawer-subitem.on em{background:var(--sf2);color:var(--p2)}
+.lib-level,.meal-nav,.sub-nav,.meal-tab,.sub-tab{display:none}
+@media(max-width:560px){
+  .lib-sb{width:100%;padding:10px;border-right:none;border-bottom:1px solid var(--bd);max-height:none;gap:8px}
+  .drawer-sb-hd{padding:0 2px 6px}
+  .drawer-nav{flex-direction:row;overflow-x:auto;overflow-y:hidden;gap:8px;padding:0 0 2px}
+  .drawer-nav::-webkit-scrollbar{height:0}
+  .drawer-group{flex:0 0 168px;border-radius:16px}
+  .drawer-group.on{flex-basis:220px}
+  .drawer-head{padding:10px 10px;gap:6px}
+  .drawer-title{font-size:13px}
+  .drawer-count{font-size:10px;padding:1px 6px}
+  .drawer-sub{padding:8px;gap:6px}
+  .drawer-subitem{padding:7px 9px}
+}
+</style>
+</head>
+<body data-theme="lib">
+<div class="hdr">
+  <div class="hdr-title">
+    <h1 id="app-title">🍽️ 家庭食谱规划</h1>
+    <button class="hdr-edit" title="编辑网页名称" onclick="renameAppTitle()">✎</button>
+  </div>
+  <span class="hdr-tag">体验版</span>
+</div>
+<div class="tabs" id="tabs"></div>
+<div class="content" id="content">
+  <div id="p-lib" class="panel active">
+    <div class="lib-sb" id="lib-sb"></div>
+    <div class="lib-main" id="lib-main"></div>
+  </div>
+  <div id="p-plan" class="panel"></div>
+  <div id="p-shop" class="panel"></div>
+  <div class="d-ov" id="d-ov" onclick="closeDetail()"></div>
+  <div class="d-pn" id="d-pn">
+    <div class="d-hd">
+      <h3 id="d-title">菜品详情</h3>
+      <button class="btn btn-xs" onclick="delCurDish()">删除</button>
+      <button class="btn btn-xs" onclick="closeDetail()">关闭</button>
+    </div>
+    <div class="d-body" id="d-body"></div>
+  </div>
+  <div class="pick-ov" id="pick-ov" onclick="closeFoodPicker()"></div>
+  <div class="pick-pn" id="pick-pn" onclick="event.stopPropagation()">
+    <div class="pick-hd">
+      <h3 id="pick-title">从食谱库选择</h3>
+      <button class="btn btn-xs" onclick="closeFoodPicker()">关闭</button>
+    </div>
+    <div class="pick-body" id="pick-body"></div>
+  </div>
+</div>
+
+<script>
+const DEFAULT=[
+  {name:'早餐-蛋白质',dishes:['水煮蛋','蒸水蛋','番茄炒蛋','牛奶','豆浆']},
+  {name:'早餐-果蔬',  dishes:['凉拌黄瓜','番茄','苹果','香蕉','蓝莓']},
+  {name:'早餐-碳水',  dishes:['白粥','小米粥','皮蛋瘦肉粥','猪肉包子','肠粉']},
+  {name:'午餐-蛋白质',dishes:['姜葱炒牛肉','豉汁蒸排骨','香菇蒸鸡','清蒸鱼','番茄炒蛋']},
+  {name:'午餐-果蔬',  dishes:['蒜炒西兰花','炒青菜','凉拌黄瓜','炒四季豆','冬瓜排骨汤']},
+  {name:'午餐-碳水',  dishes:['白米饭','杂粮饭','白粥','云吞面','番薯粥']},
+  {name:'晚餐-蛋白质',dishes:['清蒸鱼','番茄炒虾','葱油鸡','蒸牛肉','家常豆腐']},
+  {name:'晚餐-果蔬',  dishes:['素炒时蔬','蒜炒茄子','炒空心菜','清炒莲藕','紫菜豆腐汤']},
+  {name:'晚餐-碳水',  dishes:['白米饭','杂粮饭','小米粥','馄饨','番薯粥']},
+  {name:'其它-蛋白质',dishes:[]},
+  {name:'其它-果蔬',  dishes:[]},
+  {name:'其它-碳水',  dishes:[]}
+];
+const DAYS=['周一','周二','周三','周四','周五','周六','周日'];
+const DAY_S=['一','二','三','四','五','六','日'];
+const MEALS=['breakfast','lunch','dinner'];
+const ML={breakfast:'早餐',lunch:'午餐',dinner:'晚餐'};
+const NUT=['protein','vegfruit','carb'];
+const NC={protein:'蛋白质',vegfruit:'果蔬',carb:'碳水'};
+
+function mkD(d){return typeof d==='string'?{name:d,image:null,ingredients:[],steps:[]}:{image:null,ingredients:[],steps:[],...d};}
+function mkC(c){return{name:c.name,mo:c.mo||false,dishes:c.dishes.map(mkD)};}
+function esc(s){return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+
+let lib=DEFAULT.map(mkC);
+let plan=null,shopDone={},curTab='lib';
+let planByWeek={};
+let selCat=0,showAddCat=false;
+let selMeal='breakfast',selNut='protein';
+let dci=null,ddi=null,editCell=null;
+let pickerState=null;
+let generating=false,genError='';
+let dgSrcCat=null,dgSrcDish=null;
+let people=3,buyDays=[0,2,5];
+const STATE_KEY='mealPlannerAppStateV8';
+const LEGACY_STATE_KEYS=['mealPlannerAppStateV7','mealPlannerAppStateV6','mealPlannerAppStateV5','mealPlannerAppStateV4','mealPlannerAppStateV3','mealPlannerAppStateV2'];
+const DEFAULT_PANEL_NAMES={lib:'食谱库',plan:'本周食谱',shop:'购物清单'};
+const DEFAULT_APP_TITLE='🍽️ 家庭食谱规划';
+let panelOrder=['lib','plan','shop'];
+let panelNames={...DEFAULT_PANEL_NAMES};
+let dragPanelId=null;
+let weekAnchor='';
+let appTitle=DEFAULT_APP_TITLE;
+let ownerByWeek={};
+const MEAL_CATEGORY_NAMES={
+  breakfast:{protein:'早餐-蛋白质',vegfruit:'早餐-果蔬',carb:'早餐-碳水'},
+  lunch:{protein:'午餐-蛋白质',vegfruit:'午餐-果蔬',carb:'午餐-碳水'},
+  dinner:{protein:'晚餐-蛋白质',vegfruit:'晚餐-果蔬',carb:'晚餐-碳水'},
+  other:{protein:'其它-蛋白质',vegfruit:'其它-果蔬',carb:'其它-碳水'}
+};
+const STRUCTURED_CATEGORY_NAMES=Object.values(MEAL_CATEGORY_NAMES).flatMap(group=>Object.values(group));
+const OTHER_CATEGORY_NAMES=Object.values(MEAL_CATEGORY_NAMES.other);
+const MAX_NORMAL_DISHES=5;
+function isOtherCategoryName(name){return OTHER_CATEGORY_NAMES.includes(name);}
+function isLimitedCategoryName(name){return STRUCTURED_CATEGORY_NAMES.includes(name)&&!isOtherCategoryName(name);}
+function capCategoryDishes(cat){
+  if(cat&&Array.isArray(cat.dishes)&&isLimitedCategoryName(cat.name)&&cat.dishes.length>MAX_NORMAL_DISHES){
+    cat.dishes=cat.dishes.slice(0,MAX_NORMAL_DISHES);
+  }
+  return cat;
+}
+function catNameFor(meal,nut){return MEAL_CATEGORY_NAMES?.[meal]?.[nut]||'';}
+
+const MEAL_LABELS={breakfast:'早餐',lunch:'午餐',dinner:'晚餐',other:'其它'};
+const NUT_LABELS={protein:'蛋白质',vegfruit:'果蔬',carb:'碳水'};
+const LIB_GROUPS=['breakfast','lunch','dinner','other'];
+function categoryMetaByName(name){
+  for(const meal of LIB_GROUPS){
+    for(const nut of NUT){
+      if(catNameFor(meal,nut)===name)return {meal,nut};
+    }
+  }
+  return null;
+}
+function getCatIndexForSelection(){
+  const name=catNameFor(selMeal,selNut);
+  const idx=lib.findIndex(c=>c.name===name);
+  return idx>=0?idx:0;
+}
+function syncMealNutFromSelCat(){
+  const meta=categoryMetaByName(lib[selCat]?.name);
+  if(meta){selMeal=meta.meal;selNut=meta.nut;}
+  else {selMeal='breakfast';selNut='protein';selCat=getCatIndexForSelection();}
+}
+function selectMeal(meal){
+  selMeal=meal;selCat=getCatIndexForSelection();savePlannerState();rLib();
+}
+function selectNut(nut){
+  selNut=nut;selCat=getCatIndexForSelection();savePlannerState();rLib();
+}
+function selectMealNut(meal,nut){
+  selMeal=meal;
+  selNut=nut;
+  selCat=getCatIndexForSelection();
+  savePlannerState();
+  rLib();
+}
+function addDishToCategory(map,catName,dish){
+  if(!dish)return;
+  if(!map[catName])map[catName]=mkC({name:catName,dishes:[]});
+  const d=mkD(dish);
+  const idx=map[catName].dishes.findIndex(x=>x.name===d.name);
+  if(idx<0){
+    if(isLimitedCategoryName(catName)&&map[catName].dishes.length>=MAX_NORMAL_DISHES)return;
+    map[catName].dishes.push(d);
+  }else{
+    const old=map[catName].dishes[idx];
+    map[catName].dishes[idx]={...old,...d,ingredients:(d.ingredients?.length?d.ingredients:old.ingredients),steps:(d.steps?.length?d.steps:old.steps),image:d.image||old.image};
+  }
+  capCategoryDishes(map[catName]);
+}
+function migrateToMealCategories(rawCats){
+  const normalized=(Array.isArray(rawCats)?rawCats:[]).filter(c=>c&&c.name&&Array.isArray(c.dishes)).map(mkC);
+  const map={};
+  const hasStructured=STRUCTURED_CATEGORY_NAMES.some(name=>normalized.some(c=>c.name===name));
+  if(hasStructured){
+    normalized.forEach(c=>{
+      if(STRUCTURED_CATEGORY_NAMES.includes(c.name)) c.dishes.forEach(d=>addDishToCategory(map,c.name,d));
+    });
+  }
+  const proteinOld=['牛肉','猪肉','鸡肉','鱼虾海鲜','蛋豆腐','汤类','羊肉','肉类','海鲜'];
+  const vegOld=['蔬菜','果蔬','水果'];
+  const carbOld=['主食','碳水'];
+  if(!hasStructured){
+    normalized.forEach(c=>{
+      let targets=[];
+      if(proteinOld.includes(c.name)){
+        targets=['午餐-蛋白质','晚餐-蛋白质'];
+        if(['蛋豆腐','汤类'].includes(c.name))targets.push('早餐-蛋白质');
+      }else if(vegOld.includes(c.name)){
+        targets=['早餐-果蔬','午餐-果蔬','晚餐-果蔬'];
+      }else if(carbOld.includes(c.name)){
+        targets=['早餐-碳水','午餐-碳水','晚餐-碳水'];
+      }else{
+        targets=['其它-蛋白质'];
+      }
+      c.dishes.forEach(d=>targets.forEach(t=>addDishToCategory(map,t,d)));
+    });
+  }else{
+    normalized.forEach(c=>{
+      if(STRUCTURED_CATEGORY_NAMES.includes(c.name))return;
+      c.dishes.forEach(d=>addDishToCategory(map,'其它-蛋白质',d));
+    });
+  }
+  DEFAULT.map(mkC).forEach(c=>{ if(!map[c.name])map[c.name]=c; });
+  return STRUCTURED_CATEGORY_NAMES.map(name=>capCategoryDishes(map[name]||mkC({name,dishes:[]})));
+}
+function normalizeLoadedLib(raw){
+  if(!Array.isArray(raw))return DEFAULT.map(mkC);
+  try{return migrateToMealCategories(raw).map(capCategoryDishes);}catch(e){return DEFAULT.map(mkC).map(capCategoryDishes);}
+}
+function savePlannerState(){
+  try{
+    if(weekAnchor){
+      if(plan) planByWeek[weekAnchor]=plan;
+      else delete planByWeek[weekAnchor];
+    }
+    lib=lib.map(capCategoryDishes);
+    localStorage.setItem(STATE_KEY, JSON.stringify({
+      lib,planByWeek,plan,shopDone,people,buyDays,selCat,selMeal,selNut
+    }));
+  }catch(e){console.warn('保存失败',e);}
+}
+function loadPlannerState(){
+  try{
+    let raw=localStorage.getItem(STATE_KEY);
+    if(!raw){
+      for(const key of LEGACY_STATE_KEYS){ raw=localStorage.getItem(key); if(raw)break; }
+    }
+    if(!raw)return;
+    const saved=JSON.parse(raw)||{};
+    if(Array.isArray(saved.lib)&&saved.lib.length) lib=normalizeLoadedLib(saved.lib);
+    if(saved.planByWeek&&typeof saved.planByWeek==='object') planByWeek=saved.planByWeek;
+    if(saved.plan && !planByWeek[weekAnchor]) planByWeek[weekAnchor]=saved.plan;
+    plan=planByWeek[weekAnchor]||null;
+    if(saved.shopDone&&typeof saved.shopDone==='object') shopDone=saved.shopDone;
+    if([2,3].includes(Number(saved.people))) people=Number(saved.people);
+    else if(Number(saved.people)===4) people=3;
+    if(Array.isArray(saved.buyDays)&&saved.buyDays.length) buyDays=saved.buyDays.map(Number).filter(n=>n>=0&&n<=6);
+    if(!buyDays.length) buyDays=[0,2,5];
+    if(Number.isInteger(saved.selCat)) selCat=Math.max(0,Math.min(saved.selCat,lib.length-1));
+    if(saved.selMeal&&MEALS.includes(saved.selMeal)) selMeal=saved.selMeal;
+    if(saved.selNut&&NUT.includes(saved.selNut)) selNut=saved.selNut;
+    lib=normalizeLoadedLib(lib).map(capCategoryDishes);
+    selCat=getCatIndexForSelection();
+  }catch(e){console.warn('读取保存数据失败',e);}
+}
+function saveCurrentWeekPlan(){
+  if(weekAnchor){
+    if(plan) planByWeek[weekAnchor]=plan;
+    else delete planByWeek[weekAnchor];
+  }
+  savePlannerState();
+}
+
+function parseDateInput(v){
+  const [y,m,d]=(v||'').split('-').map(Number);
+  return (y&&m&&d)?new Date(y,m-1,d):new Date();
+}
+function toDateInputValue(date){
+  const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const day=String(d.getDate()).padStart(2,'0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+function getMonday(date){
+  const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+  const day=d.getDay();
+  const diff=day===0?-6:1-day;
+  d.setDate(d.getDate()+diff);
+  return d;
+}
+function getDisplayDate(di){
+  const base=parseDateInput(weekAnchor||toDateInputValue(getMonday(new Date())));
+  const d=new Date(base.getFullYear(),base.getMonth(),base.getDate()+di);
+  return d;
+}
+function fmtMD(date){ return `${date.getMonth()+1}/${date.getDate()}`; }
+function fmtDayWithDate(di){ return `${DAYS[di]} ${fmtMD(getDisplayDate(di))}`; }
+function isPastDisplayDay(di){
+  const d=getDisplayDate(di); d.setHours(0,0,0,0);
+  const t=new Date(); t.setHours(0,0,0,0);
+  return d<t;
+}
+function getWeekOwners(){
+  if(!ownerByWeek[weekAnchor] || !Array.isArray(ownerByWeek[weekAnchor])) ownerByWeek[weekAnchor]=Array(7).fill('');
+  if(ownerByWeek[weekAnchor].length<7){
+    ownerByWeek[weekAnchor]=Array.from({length:7},(_,i)=>ownerByWeek[weekAnchor][i]||'');
+  }
+  return ownerByWeek[weekAnchor];
+}
+function getOwner(di){
+  return (getWeekOwners()[di]||'').trim();
+}
+function setOwner(di,val){
+  const owners=getWeekOwners();
+  owners[di]=(val||'').trim();
+  ownerByWeek[weekAnchor]=owners;
+  saveUiPrefs();
+}
+function editOwner(di){
+  const current=getOwner(di);
+  const v=prompt('填写负责人', current);
+  if(v===null) return;
+  setOwner(di,v);
+  if(curTab==='plan') rPlan();
+}
+function applyAppTitle(){
+  const title=(appTitle||DEFAULT_APP_TITLE).trim()||DEFAULT_APP_TITLE;
+  const h1=document.getElementById('app-title');
+  if(h1) h1.textContent=title;
+  document.title=title.replace(/^🍽️\s*/,'') || '家庭食谱规划';
+}
+function renameAppTitle(){
+  const v=prompt('修改网页名称', appTitle||DEFAULT_APP_TITLE);
+  if(v===null) return;
+  const name=v.trim();
+  appTitle=name||DEFAULT_APP_TITLE;
+  saveUiPrefs();
+  applyAppTitle();
+}
+function saveUiPrefs(){
+  try{ localStorage.setItem('mealPlannerUiPrefsV3', JSON.stringify({panelOrder,panelNames,weekAnchor,appTitle,ownerByWeek})); }catch(e){}
+}
+function loadUiPrefs(){
+  try{
+    const saved=JSON.parse(localStorage.getItem('mealPlannerUiPrefsV3')||localStorage.getItem('mealPlannerUiPrefsV2')||'{}');
+    if(Array.isArray(saved.panelOrder)){
+      const filtered=saved.panelOrder.filter(id=>DEFAULT_PANEL_NAMES[id]);
+      if(filtered.length===3) panelOrder=filtered;
+    }
+    if(saved.panelNames && typeof saved.panelNames==='object') panelNames={...panelNames,...saved.panelNames};
+    if(saved.weekAnchor) weekAnchor=saved.weekAnchor;
+    if(saved.appTitle) appTitle=saved.appTitle;
+    if(saved.ownerByWeek && typeof saved.ownerByWeek==='object') ownerByWeek=saved.ownerByWeek;
+  }catch(e){}
+  if(!weekAnchor) weekAnchor=toDateInputValue(getMonday(new Date()));
+  getWeekOwners();
+}
+function renderTabs(){
+  const el=document.getElementById('tabs');
+  if(!el) return;
+  el.innerHTML=panelOrder.map(id=>`<div class="tab-wrap ${curTab===id?'active':''}" draggable="true"
+      ondragstart="startPanelDrag('${id}')" ondragover="dragOverPanel(event,'${id}')" ondrop="dropPanel(event,'${id}')" ondragend="endPanelDrag()" ondblclick="renamePanel('${id}')">
+      <button class="tab ${curTab===id?'active':''}" onclick="sw('${id}')"><span class="tab-name">${panelNames[id]||DEFAULT_PANEL_NAMES[id]}</span></button>
+      <button class="tab-edit" title="编辑名称" onclick="event.stopPropagation();renamePanel('${id}')">✎</button>
+    </div>`).join('');
+}
+function startPanelDrag(id){ dragPanelId=id; }
+function dragOverPanel(event,id){
+  event.preventDefault();
+  document.querySelectorAll('.tab-wrap').forEach(el=>el.classList.remove('drag-over'));
+  const target=[...document.querySelectorAll('.tab-wrap')].find(el=>el.querySelector('.tab')?.getAttribute('onclick')===`sw('${id}')`);
+  if(target && dragPanelId!==id) target.classList.add('drag-over');
+}
+function dropPanel(event,id){
+  event.preventDefault();
+  document.querySelectorAll('.tab-wrap').forEach(el=>el.classList.remove('drag-over'));
+  if(!dragPanelId || dragPanelId===id) return;
+  const from=panelOrder.indexOf(dragPanelId), to=panelOrder.indexOf(id);
+  if(from<0||to<0) return;
+  const [it]=panelOrder.splice(from,1); panelOrder.splice(to,0,it);
+  dragPanelId=null; saveUiPrefs(); renderTabs();
+}
+function endPanelDrag(){ dragPanelId=null; document.querySelectorAll('.tab-wrap').forEach(el=>el.classList.remove('drag-over')); }
+function renamePanel(id){
+  const v=prompt('修改面板名称', panelNames[id]||DEFAULT_PANEL_NAMES[id]);
+  if(v===null) return;
+  const name=v.trim();
+  if(!name) return;
+  panelNames[id]=name; saveUiPrefs(); renderTabs();
+}
+function setWeekAnchor(v){
+  if(weekAnchor && plan) planByWeek[weekAnchor]=plan;
+  weekAnchor=toDateInputValue(getMonday(parseDateInput(v)));
+  plan=planByWeek[weekAnchor]||null;
+  getWeekOwners();
+  saveUiPrefs();
+  savePlannerState();
+  if(curTab==='plan') rPlan();
+  if(curTab==='shop') rShop();
+}
+loadUiPrefs();
+loadPlannerState();
+lib=normalizeLoadedLib(lib).map(capCategoryDishes);
+if(![2,3].includes(people)) people=3;
+selCat=getCatIndexForSelection();
+
+/* TABS */
+function sw(t){
+  curTab=t;
+  document.body.dataset.theme=t;
+  renderTabs();
+  document.querySelectorAll('.panel').forEach(el=>el.classList.remove('active'));
+  document.getElementById('p-'+t).classList.add('active');
+  closeDetail();closeFoodPicker();render();
+}
+function render(){
+  if(curTab==='lib')rLib();
+  else if(curTab==='plan')rPlan();
+  else rShop();
+}
+
+/* LIB */
+function getSorted(ci){
+  const c=lib[ci];
+  if(c.mo)return c.dishes;
+  return [...c.dishes].sort((a,b)=>a.name.localeCompare(b.name,'zh',{sensitivity:'base'}));
+}
+
+function rLib(){
+  selCat=getCatIndexForSelection();
+  const cat=lib[selCat]||lib[0];
+  const total=lib.reduce((a,c)=>a+c.dishes.length,0);
+  const mealCounts=LIB_GROUPS.reduce((acc,m)=>{acc[m]=NUT.reduce((sum,n)=>sum+(lib.find(c=>c.name===catNameFor(m,n))?.dishes.length||0),0);return acc;},{});
+  let sb=`<div class="sb-hd drawer-sb-hd"><span>食谱库 · ${total}道</span><small>抽屉分类 · 每类最多5个</small></div>`;
+  sb+=`<div class="drawer-nav">`;
+  LIB_GROUPS.forEach(m=>{
+    const isOpen=selMeal===m;
+    sb+=`<div class="drawer-group ${isOpen?'on':''}">
+      <button class="drawer-head" onclick="selectMeal('${m}')">
+        <span class="drawer-title">${MEAL_LABELS[m]}</span>
+        <span class="drawer-count">${mealCounts[m]}道</span>
+        <span class="drawer-arrow">›</span>
+      </button>
+      <div class="drawer-sub">`;
+    NUT.forEach(n=>{
+      const cname=catNameFor(m,n);
+      const cnt=lib.find(c=>c.name===cname)?.dishes.length||0;
+      sb+=`<button class="drawer-subitem ${selMeal===m&&selNut===n?'on':''}" onclick="selectMealNut('${m}','${n}')">
+        <span>${NUT_LABELS[n]}</span><em>${cnt}</em>
+      </button>`;
+    });
+    sb+=`</div></div>`;
+  });
+  sb+=`</div>`;
+  const sorted=getSorted(selCat);
+  let mn='';
+  if(cat){
+    const isLimited=isLimitedCategoryName(cat.name);
+    const limitNote=isLimited?`<span class="limit-note">${cat.dishes.length}/${MAX_NORMAL_DISHES}</span>`:`<span class="limit-note muted">仅收集</span>`;
+    mn+=`<div class="lib-hd structured-lib-hd"><div><div class="lib-breadcrumb">${MEAL_LABELS[selMeal]} / ${NUT_LABELS[selNut]} ${limitNote}</div><h2>${cat.name}</h2></div>
+      <div class="sort-row">
+        <button class="sort-btn ${!cat.mo?'on':''}" onclick="lib[${selCat}].mo=false;savePlannerState();rLib()">拼音</button>
+        <button class="sort-btn ${cat.mo?'on':''}" onclick="lib[${selCat}].mo=true;savePlannerState();rLib()">手动</button>
+      </div>
+    </div><div class="dish-grid">`;
+    if(!sorted.length)mn+=`<span class="empty-tip">暂无菜品，在下方添加</span>`;
+    sorted.forEach(d=>{
+      const di=lib[selCat].dishes.indexOf(d);
+      mn+=`<span class="dchip" draggable="${cat.mo}"
+        ondragstart="cat.mo&&(dgSrcDish=${di},event.dataTransfer.effectAllowed='move')"
+        ondragover="cat.mo&&event.preventDefault()"
+        ondrop="cat.mo&&dropDish(event,${di})">
+        ${cat.mo?'<span class="ddh">⠿</span>':''}
+        <span onclick="openDetail(${selCat},${di})">${d.name}</span>
+        ${d.image?'<span class="dico">📷</span>':''}
+        ${d.ingredients.length?'<span class="dico">🥄</span>':''}
+        <span class="dx" onclick="event.stopPropagation();delDish(${selCat},${di})">✕</span>
+      </span>`;
+    });
+    const maxReached=isLimitedCategoryName(cat.name)&&cat.dishes.length>=MAX_NORMAL_DISHES;
+    mn+=`</div><div class="add-dish-row"><input class="inp" id="di" ${maxReached?'disabled':''} placeholder="${maxReached?'该类别最多保留5个菜名':'给「'+cat.name+'」添加菜名，回车添加…'}" onkeydown="if(event.key==='Enter')addDish()"><button class="btn btn-p" onclick="addDish()" ${maxReached?'disabled':''}>添加</button></div>`;
+  }
+  document.getElementById('lib-sb').innerHTML=sb;
+  document.getElementById('lib-main').innerHTML=mn;
+}
+function addCat(){const v=(document.getElementById('nc')||{}).value?.trim();if(!v)return;lib.push(mkC({name:v,dishes:[]}));selCat=lib.length-1;showAddCat=false;savePlannerState();rLib();}
+function delCat(ci){if(!confirm(`删除「${lib[ci].name}」？`))return;lib.splice(ci,1);if(selCat>=lib.length)selCat=lib.length-1;savePlannerState();rLib();}
+function addDish(){const inp=document.getElementById('di');const v=(inp?.value||'').trim();if(!v||lib[selCat].dishes.find(d=>d.name===v))return;if(isLimitedCategoryName(lib[selCat].name)&&lib[selCat].dishes.length>=MAX_NORMAL_DISHES){alert('这个类别最多保留5个菜名。');return;}lib[selCat].dishes.push(mkD(v));capCategoryDishes(lib[selCat]);inp.value='';savePlannerState();rLib();}
+function delDish(ci,di){if(dci===ci&&ddi===di)closeDetail();lib[ci].dishes.splice(di,1);savePlannerState();rLib();}
+function dropCat(e,i){
+  e.preventDefault();document.querySelectorAll('.cat-item').forEach(el=>el.classList.remove('drag-over'));
+  if(dgSrcCat===null||dgSrcCat===i)return;
+  const[it]=lib.splice(dgSrcCat,1);lib.splice(i,0,it);
+  if(selCat===dgSrcCat)selCat=i;else if(selCat>dgSrcCat&&selCat<=i)selCat--;else if(selCat<dgSrcCat&&selCat>=i)selCat++;
+  dgSrcCat=null;savePlannerState();rLib();
+}
+function dropDish(e,i){e.preventDefault();if(dgSrcDish===null||dgSrcDish===i)return;const[it]=lib[selCat].dishes.splice(dgSrcDish,1);lib[selCat].dishes.splice(i,0,it);dgSrcDish=null;savePlannerState();rLib();}
+
+/* DETAIL */
+function openDetail(ci,di){dci=ci;ddi=di;document.getElementById('d-ov').style.display='block';document.getElementById('d-pn').classList.add('open');rDetail();}
+function closeDetail(){document.getElementById('d-ov').style.display='none';document.getElementById('d-pn').classList.remove('open');dci=null;ddi=null;}
+
+function pickerCatNames(meal,nc){
+  const exact=catNameFor(meal,nc);
+  return exact?['全部',exact]:['全部'];
+}
+function pickerDishList(meal,nc){
+  const exact=catNameFor(meal,nc);
+  const list=[];
+  lib.forEach((cat,ci)=>{
+    if(exact && cat.name!==exact)return;
+    cat.dishes.forEach((dish,di)=>list.push({ci,di,catName:cat.name,name:dish.name,dish}));
+  });
+  return list;
+}
+function openFoodPicker(day,meal,cat){
+  pickerState={day,meal,cat,filter:'全部',kw:''};
+  document.getElementById('pick-ov').style.display='block';
+  document.getElementById('pick-pn').classList.add('open');
+  renderFoodPicker();
+  setTimeout(()=>{const el=document.getElementById('pick-search');if(el)el.focus();},30);
+}
+function closeFoodPicker(){
+  const ov=document.getElementById('pick-ov');
+  const pn=document.getElementById('pick-pn');
+  if(ov)ov.style.display='none';
+  if(pn)pn.classList.remove('open');
+  pickerState=null;
+}
+function setFoodPickerFilter(v){ if(!pickerState)return; pickerState.filter=v; renderFoodPicker(); }
+function setFoodPickerSearch(v){ if(!pickerState)return; pickerState.kw=v; renderFoodPicker(false); }
+function addFoodFromLibrary(ci,di){
+  if(!pickerState||!plan)return;
+  const {day,meal,cat}=pickerState;
+  if(!plan[day][meal])plan[day][meal]={protein:[],vegfruit:[],carb:[]};
+  const name=lib[ci]?.dishes?.[di]?.name;
+  if(name && cat==='protein' && (meal==='lunch'||meal==='dinner')){
+    const otherMeal=meal==='lunch'?'dinner':'lunch';
+    const otherProteins=plan[day]?.[otherMeal]?.protein||[];
+    if(otherProteins.includes(name)){
+      alert('同一天午餐和晚餐的蛋白质不能选择相同菜品。');
+      return;
+    }
+  }
+  if(name && !plan[day][meal][cat].includes(name)) plan[day][meal][cat].push(name);
+  saveCurrentWeekPlan();
+  closeFoodPicker();
+  if(curTab==='plan')rPlan();
+  if(curTab==='shop')rShop();
+}
+function renderFoodPicker(keepFocus=true){
+  if(!pickerState)return;
+  const {day,meal,cat,filter,kw}=pickerState;
+  const catNames=pickerCatNames(meal,cat);
+  const otherProteinMeal=(cat==='protein'&&(meal==='lunch'||meal==='dinner'))?(meal==='lunch'?'dinner':'lunch'):null;
+  const blockedProteins=new Set(otherProteinMeal?(plan?.[day]?.[otherProteinMeal]?.protein||[]):[]);
+  const list=pickerDishList(meal,cat).filter(item=>{
+    if(filter!=='全部' && item.catName!==filter)return false;
+    if(kw && !item.name.toLowerCase().includes(kw.toLowerCase()))return false;
+    if(blockedProteins.has(item.name))return false;
+    return true;
+  });
+  const chips=catNames.map(name=>`<button class="filter-chip ${filter===name?'on':''}" onclick="setFoodPickerFilter('${name}')">${name}</button>`).join('');
+  const mealLabel=ML[meal]||meal;
+  const catLabel=NC[cat]||cat;
+  let html=`<div class="pick-meta">${fmtDayWithDate(day)} · ${mealLabel} · ${catLabel}</div>
+    <div class="pick-search">
+      <input class="inp" id="pick-search" value="${kw}" placeholder="搜索菜名…" oninput="setFoodPickerSearch(this.value)">
+      <div class="filter-row">${chips}</div>
+      <div class="pick-count">共 ${list.length} 道</div>
+    </div>`;
+  if(!list.length){
+    html+=`<div class="pick-empty">没有找到可选菜品，先去食谱库补充对应分类吧。</div>`;
+  }else{
+    html+=`<div class="pick-list">`;
+    list.forEach(item=>{
+      html+=`<button class="pick-item" onclick="addFoodFromLibrary(${item.ci},${item.di})"><strong>${item.name}</strong><span class="pick-tag">${item.catName}</span></button>`;
+    });
+    html+=`</div>`;
+  }
+  document.getElementById('pick-title').textContent='从食谱库选择';
+  document.getElementById('pick-body').innerHTML=html;
+  if(keepFocus){setTimeout(()=>{const el=document.getElementById('pick-search');if(el)el.focus();},10);}
+}
+function delCurDish(){if(dci===null)return;if(!confirm(`删除「${lib[dci].dishes[ddi].name}」？`))return;lib[dci].dishes.splice(ddi,1);savePlannerState();closeDetail();rLib();}
+function rDetail(){
+  const d=lib[dci]?.dishes[ddi];if(!d)return;
+  document.getElementById('d-title').textContent=d.name;
+  let h=`<div class="d-sec"><h4>菜品图片</h4>
+    <div class="img-up" onclick="document.getElementById('imgf').click()">
+      ${d.image?`<img src="${d.image}">`:''}
+      <div class="img-up-lbl">${d.image?'点击更换':'📷 点击上传图片'}</div>
+      <input class="img-file" type="file" id="imgf" accept="image/*" onchange="upImg(event)" style="display:none">
+    </div></div>
+  <div class="d-sec"><h4>食材配料</h4><div class="ing-list">`;
+  d.ingredients.forEach((ig,ii)=>{
+    h+=`<div class="ing-row"><input class="inp" value="${ig.name}" placeholder="食材名" oninput="lib[dci].dishes[ddi].ingredients[${ii}].name=this.value;savePlannerState()"><input class="inp sm" value="${ig.amount}" placeholder="用量" oninput="lib[dci].dishes[ddi].ingredients[${ii}].amount=this.value;savePlannerState()"><span class="ing-del" onclick="delIng(${ii})">✕</span></div>`;
+  });
+  h+=`</div><button class="btn btn-xs" style="margin-top:8px" onclick="addIng()">＋ 添加食材</button></div>
+  <div class="d-sec"><h4>烹饪步骤</h4><div class="step-list">`;
+  d.steps.forEach((s,si)=>{
+    h+=`<div class="step-row"><div class="step-num">${si+1}</div><textarea class="step-ta" oninput="lib[dci].dishes[ddi].steps[${si}]=this.value;savePlannerState()">${s}</textarea><span class="step-del" onclick="delStep(${si})">✕</span></div>`;
+  });
+  h+=`</div><button class="btn btn-xs" style="margin-top:8px" onclick="addStep()">＋ 添加步骤</button></div>`;
+  document.getElementById('d-body').innerHTML=h;
+}
+function upImg(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{lib[dci].dishes[ddi].image=ev.target.result;savePlannerState();rDetail();};r.readAsDataURL(f);}
+function addIng(){lib[dci].dishes[ddi].ingredients.push({name:'',amount:''});savePlannerState();rDetail();}
+function delIng(ii){lib[dci].dishes[ddi].ingredients.splice(ii,1);savePlannerState();rDetail();}
+function addStep(){lib[dci].dishes[ddi].steps.push('');savePlannerState();rDetail();}
+function delStep(si){lib[dci].dishes[ddi].steps.splice(si,1);savePlannerState();rDetail();}
+
+/* PLAN */
+function foodStats(){
+  if(!plan)return{total:0,perDay:Array(7).fill(0)};
+  const seen=new Set();
+  const perDay=plan.map(day=>{
+    const s=new Set();
+    MEALS.forEach(m=>NUT.forEach(n=>(day[m]?.[n]||[]).forEach(f=>s.add(f))));
+    const nw=[...s].filter(f=>!seen.has(f));nw.forEach(f=>seen.add(f));return nw.length;
+  });
+  return{total:seen.size,perDay};
+}
+function rPlan(){
+  const el=document.getElementById('p-plan');
+  const parts=[];
+  if(genError)parts.push(`<div class="err-box">⚠️ ${genError}</div>`);
+  if(![2,3].includes(people)) people=3;
+  let segs=[2,3].map(n=>`<button class="seg-btn ${people===n?'on':''}" onclick="people=${n};savePlannerState();rPlan()">${n}人</button>`).join('');
+  let dtgls=DAY_S.map((d,i)=>`<button class="dtgl ${buyDays.includes(i)?'on':''}" onclick="toggleBD(${i})">${d}</button>`).join('');
+  parts.push(`<div class="settings-bar">
+    <div class="settings-main">
+      <div class="sg"><span class="sg-lbl">👨‍👩‍👧 家庭人数</span><div class="seg">${segs}</div></div>
+      <div class="sg"><span class="sg-lbl">🛒 买菜日</span><div class="day-tgls">${dtgls}</div></div>
+      <div class="sg"><span class="sg-lbl">📅 周日期</span><input class="inp week-date-input" type="date" value="${weekAnchor}" onchange="setWeekAnchor(this.value)"><span class="week-range">${fmtMD(getDisplayDate(0))} - ${fmtMD(getDisplayDate(6))}</span></div>
+    </div>
+    <div class="settings-actions">
+      <button class="btn btn-p" onclick="genPlan()" ${generating?'disabled':''}>${generating?'<span class="spin"></span>生成中…':plan?'重新生成 ↗':'✦ 生成食谱 ↗'}</button>
+      ${plan&&!generating?`<button class="btn" onclick="clearPlan()">清空</button>`:''}
+    </div>
+  </div>`);
+  parts.push(`<div class="gen-bar gen-tip">
+    <p>${generating?'正在排菜…':plan?'点「＋」从食谱库选择，点「✎」手动添加新菜名，× 可删除':'根据营养分类和家庭人数生成七天食谱'}</p>
+  </div>`);
+  if(generating&&!plan){el.innerHTML=parts.join('')+`<div class="loading"><span class="spin"></span>正在为这周排菜，请稍候…</div>`;return;}
+  if(plan){
+    const{total,perDay}=foodStats();
+    parts.push(`<div class="plan-stat-bar">
+      <span class="stat-chip ${total>=50?'good':'warn'}">本周食物 ${total} 种${total>=50?' ✓':' (目标50种)'}</span>
+      <span class="stat-chip theme">${people} 人份菜谱</span>
+    </div>`);
+    let tbl=`<div class="table-outer"><div class="table-wrap"><table class="plan-table">
+      <thead><tr><th>日期</th><th>负责人</th><th>类别</th><th>早餐</th><th>午餐</th><th>晚餐</th></tr></thead><tbody>`;
+    plan.forEach((day,di)=>{
+      const isBuy=buyDays.includes(di);
+      const bandClass=di%2===0?'day-band-even':'day-band-odd';
+      const dayTheme='day-theme-'+di;
+      const pastClass=isPastDisplayDay(di)?'past-day':'';
+      const dateText=fmtMD(getDisplayDate(di));
+      NUT.forEach((nc,ni)=>{
+        const isFirst=ni===0;
+        const rc=nc==='protein'?'pt':nc==='vegfruit'?'vg':'cb';
+        tbl+=`<tr class="row-${rc} ${isFirst?'day-first':''} ${bandClass} ${dayTheme} ${pastClass}">`;
+        if(isFirst){
+          const ownerVal=esc(getOwner(di));
+          tbl+=`<td class="date-cell ${bandClass} ${dayTheme} ${pastClass}" rowspan="3"><div class="day-name">${DAYS[di]}</div><div class="date-note">${dateText}</div>${isBuy?'<div class="buy-ico">🛒</div>':''}<div class="new-cnt">+${perDay[di]}</div></td>`;
+          tbl+=`<td class="owner-cell ${bandClass} ${dayTheme} ${pastClass}" rowspan="3"><div class="owner-wrap">${ownerVal?`<div class="owner-name">${ownerVal}</div>`:''}<button class="owner-edit" title="编辑负责人" onclick="editOwner(${di})">✎</button></div></td>`;
+        }
+        tbl+=`<td class="nut-cell"><span class="nut-badge nut-${rc}">${NC[nc]}</span></td>`;
+        MEALS.forEach(m=>{
+          const foods=day[m]?.[nc]||[];
+          tbl+=`<td class="food-cell">`;
+          foods.forEach(f=>{tbl+=`<span class="ftag ftag-${rc}">${f}<span class="fx" onclick="rmFood(${di},'${m}','${nc}','${esc(f)}')">×</span></span>`;});
+          tbl+=`<span class="food-actions"><button class="add-food-btn" title="从食谱库选择" onclick="openFoodPicker(${di},'${m}','${nc}')">＋</button><button class="manual-food-btn" title="手动添加新菜名" onclick="addManualFood(${di},'${m}','${nc}')">✎</button></span>`;
+          tbl+=`</td>`;
+        });
+        tbl+=`</tr>`;
+      });
+    });
+    tbl+=`</tbody></table></div></div>`;
+    parts.push(tbl);
+  }
+  el.innerHTML=parts.join('');
+}
+function toggleBD(i){const idx=buyDays.indexOf(i);if(idx>=0){if(buyDays.length>1)buyDays.splice(idx,1);}else buyDays.push(i);buyDays.sort((a,b)=>a-b);savePlannerState();rPlan();if(curTab==='shop')rShop();}
+function startEdit(d,m,c){openFoodPicker(d,m,c);}
+function okFood(d,m,c){}
+function rmFood(d,m,c,f){plan[d][m][c]=plan[d][m][c].filter(x=>x!==f);saveCurrentWeekPlan();rPlan();if(curTab==='shop')rShop();}
+function ensureOtherCategory(nut){
+  const name=catNameFor('other',nut);
+  let idx=lib.findIndex(c=>c.name===name);
+  if(idx<0){lib.push(mkC({name,dishes:[]}));idx=lib.length-1;}
+  return idx;
+}
+function collectManualDish(name,nut){
+  const clean=(name||'').trim();
+  if(!clean)return;
+  const ci=ensureOtherCategory(nut);
+  if(!lib[ci].dishes.some(d=>d.name===clean))lib[ci].dishes.push(mkD(clean));
+}
+function addManualFood(day,meal,cat){
+  if(!plan)return;
+  const v=prompt('手动添加菜名（可用顿号、逗号或换行分隔）','');
+  if(v===null)return;
+  const names=uniq(v.split(/[、,，\n]/).map(x=>x.trim()).filter(Boolean));
+  if(!names.length)return;
+  if(!plan[day][meal])plan[day][meal]={protein:[],vegfruit:[],carb:[]};
+  const added=[];
+  for(const name of names){
+    if(cat==='protein'&&(meal==='lunch'||meal==='dinner')){
+      const otherMeal=meal==='lunch'?'dinner':'lunch';
+      const otherProteins=plan[day]?.[otherMeal]?.protein||[];
+      if(otherProteins.includes(name)){
+        alert(`「${name}」已在当天${ML[otherMeal]}蛋白质中使用，午餐和晚餐蛋白质不能重复。`);
+        continue;
+      }
+    }
+    if(!plan[day][meal][cat].includes(name)){
+      plan[day][meal][cat].push(name);
+      collectManualDish(name,cat);
+      added.push(name);
+    }
+  }
+  if(added.length){
+    saveCurrentWeekPlan();
+    if(curTab==='plan')rPlan();
+    if(curTab==='shop')rShop();
+  }
+}
+function clearPlan(){if(!confirm('清空本周食谱？'))return;plan=null;editCell=null;if(weekAnchor)delete planByWeek[weekAnchor];savePlannerState();rPlan();}
+function dishNames(catName){
+  const cat=lib.find(c=>c.name===catName);
+  return cat?cat.dishes.map(d=>d.name):[];
+}
+function dishNamesFor(meal,nut){
+  return dishNames(catNameFor(meal,nut));
+}
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function makePicker(pool,usedWeek){
+  const list=shuffle(pool);
+  let idx=0;
+  return function(count,localUsed=new Set()){
+    const picked=[];
+    if(!list.length||count<=0)return picked;
+    for(let pass=0;pass<2 && picked.length<count;pass++){
+      for(let step=0;step<list.length*2 && picked.length<count;step++){
+        const item=list[(idx+step)%list.length];
+        if(localUsed.has(item)||picked.includes(item))continue;
+        if(pass===0 && usedWeek.has(item))continue;
+        picked.push(item);
+        localUsed.add(item);
+        usedWeek.add(item);
+      }
+    }
+    idx=(idx+picked.length+1)%list.length;
+    return picked;
+  }
+}
+function normalizeMeal(meal){
+  return {
+    protein:meal?.protein||[],
+    vegfruit:meal?.vegfruit||[],
+    carb:meal?.carb||[]
+  };
+}
+function buildLocalPlan(){
+  const usedWeek=new Set();
+  const pickers={
+    breakfast:{
+      protein:makePicker(dishNamesFor('breakfast','protein'),usedWeek),
+      vegfruit:makePicker(dishNamesFor('breakfast','vegfruit'),usedWeek),
+      carb:makePicker(dishNamesFor('breakfast','carb'),usedWeek)
+    },
+    lunch:{
+      protein:makePicker(dishNamesFor('lunch','protein'),usedWeek),
+      vegfruit:makePicker(dishNamesFor('lunch','vegfruit'),usedWeek),
+      carb:makePicker(dishNamesFor('lunch','carb'),usedWeek)
+    },
+    dinner:{
+      protein:makePicker(dishNamesFor('dinner','protein'),usedWeek),
+      vegfruit:makePicker(dishNamesFor('dinner','vegfruit'),usedWeek),
+      carb:makePicker(dishNamesFor('dinner','carb'),usedWeek)
+    }
+  };
+  const counts={
+    2:{breakfast:{protein:1,vegfruit:1,carb:1},lunch:{protein:1,vegfruit:1,carb:1},dinner:{protein:1,vegfruit:1,carb:1}},
+    3:{breakfast:{protein:1,vegfruit:1,carb:1},lunch:{protein:2,vegfruit:1,carb:1},dinner:{protein:2,vegfruit:1,carb:1}}
+  }[people]||{breakfast:{protein:1,vegfruit:1,carb:1},lunch:{protein:2,vegfruit:1,carb:1},dinner:{protein:2,vegfruit:1,carb:1}};
+  return DAYS.map((_,day)=>{
+    const breakfastLocal=new Set();
+    const lunchLocal=new Set();
+    const dinnerLocal=new Set();
+    const lunchProtein=pickers.lunch.protein(counts.lunch.protein,lunchLocal);
+    const dinnerProteinBlock=new Set(lunchProtein);
+    const dinnerProtein=pickers.dinner.protein(counts.dinner.protein,dinnerProteinBlock);
+    return {
+      day,
+      breakfast:{
+        protein:pickers.breakfast.protein(counts.breakfast.protein,breakfastLocal),
+        vegfruit:pickers.breakfast.vegfruit(counts.breakfast.vegfruit,breakfastLocal),
+        carb:pickers.breakfast.carb(counts.breakfast.carb,breakfastLocal)
+      },
+      lunch:{
+        protein:lunchProtein,
+        vegfruit:pickers.lunch.vegfruit(counts.lunch.vegfruit,lunchLocal),
+        carb:pickers.lunch.carb(counts.lunch.carb,lunchLocal)
+      },
+      dinner:{
+        protein:dinnerProtein,
+        vegfruit:pickers.dinner.vegfruit(counts.dinner.vegfruit,dinnerLocal),
+        carb:pickers.dinner.carb(counts.dinner.carb,dinnerLocal)
+      }
+    };
+  }).map(d=>({
+    day:d.day,
+    breakfast:normalizeMeal(d.breakfast),
+    lunch:normalizeMeal(d.lunch),
+    dinner:normalizeMeal(d.dinner)
+  }));
+}
+async function genPlan(){
+  if(generating)return;
+  generating=true;genError='';editCell=null;rPlan();
+  try{
+    plan=buildLocalPlan();
+    saveCurrentWeekPlan();
+  }catch(e){
+    genError='生成失败：'+e.message;
+  }
+  generating=false;rPlan();
+}
+
+/* SHOP */
+function findDishEntry(name){
+  for(const cat of lib){
+    const dish=cat.dishes.find(d=>d.name===name);
+    if(dish)return {dish,catName:cat.name};
+  }
+  return null;
+}
+function uniq(arr){ return [...new Set(arr.filter(Boolean))]; }
+function inferIngredientsFromDish(name,sourceCat=''){
+  const rules=[
+    [/姜葱炒牛肉/,['牛肉','姜','葱']],[/蒸牛肉/,['牛肉','姜']],[/胡萝卜炒牛肉/,['牛肉','胡萝卜']],[/土豆炖牛肉/,['牛肉','土豆']],[/番茄炖牛腩/,['牛腩','番茄']],[/芹菜炒牛肉/,['牛肉','芹菜']],[/黑椒牛柳/,['牛肉','黑椒','洋葱']],
+    [/豉汁蒸排骨/,['排骨','豆豉','蒜']],[/杂菇炒瘦肉/,['瘦肉','杂菇']],[/花菜炒瘦肉/,['瘦肉','花菜']],[/红烧肉/,['五花肉','姜']],[/蒜泥白肉/,['猪肉','蒜']],[/梅菜扣肉/,['五花肉','梅菜']],[/木耳炒肉片/,['肉片','木耳']],[/莲藕煲猪骨/,['莲藕','猪骨']],
+    [/姜葱炒鸡/,['鸡肉','姜','葱']],[/葱油鸡/,['鸡肉','葱']],[/沙姜蒸鸡/,['鸡肉','沙姜']],[/香菇蒸鸡/,['鸡肉','香菇']],[/可乐鸡翅/,['鸡翅','可乐']],[/三杯鸡/,['鸡肉','姜','蒜']],[/白斩鸡/,['鸡肉','姜葱']],
+    [/清蒸鱼/,['鱼','姜葱']],[/番茄炒虾/,['虾','番茄']],[/豉汁蒸鱼/,['鱼','豆豉','姜']],[/葱姜炒花甲/,['花甲','葱','姜']],[/蒜蓉粉丝蒸虾/,['虾','蒜蓉','粉丝']],[/香煎带鱼/,['带鱼']],[/西红柿炒鱿鱼/,['鱿鱼','西红柿']],
+    [/蒜炒西兰花/,['西兰花','蒜']],[/素炒时蔬/,['时蔬']],[/炒青菜/,['青菜']],[/凉拌黄瓜/,['黄瓜']],[/蒜炒茄子/,['茄子','蒜']],[/炒四季豆/,['四季豆']],[/炒空心菜/,['空心菜']],[/韭菜炒豆芽/,['韭菜','豆芽']],[/清炒莲藕/,['莲藕']],
+    [/番茄炒蛋/,['番茄','鸡蛋']],[/家常豆腐/,['豆腐']],[/麻婆豆腐/,['豆腐','肉末']],[/蒸水蛋/,['鸡蛋']],[/韭黄炒蛋/,['韭黄','鸡蛋']],[/皮蛋豆腐/,['皮蛋','豆腐']],
+    [/番茄蛋花汤/,['番茄','鸡蛋']],[/冬瓜排骨汤/,['冬瓜','排骨']],[/玉米鸡汤/,['玉米','鸡肉']],[/紫菜豆腐汤/,['紫菜','豆腐']],[/萝卜牛腩汤/,['萝卜','牛腩']],[/莲藕花生猪骨汤/,['莲藕','花生','猪骨']],
+    [/白粥/,['大米']],[/小米粥/,['小米']],[/皮蛋瘦肉粥/,['大米','皮蛋','瘦肉']],[/猪肉包子/,['猪肉','面粉']],[/煎饺/,['饺子']],[/馄饨/,['馄饨']],[/肠粉/,['肠粉']],[/云吞面/,['云吞','面条']],[/番薯粥/,['番薯','大米']],[/杂粮饭/,['杂粮','大米']],[/白米饭/,['大米']]
+  ];
+  for(const [reg,ings] of rules){ if(reg.test(name)) return ings; }
+  const out=[];
+  const dict=['牛肉','牛腩','排骨','猪骨','猪肉','瘦肉','肉片','肉末','鸡翅','鸡肉','鸡蛋','皮蛋','鱼','虾','花甲','带鱼','鱿鱼','豆腐','豆豉','紫菜','花生','杂菇','香菇','番茄','西红柿','胡萝卜','土豆','芹菜','洋葱','花菜','梅菜','木耳','莲藕','玉米','冬瓜','萝卜','西兰花','青菜','黄瓜','茄子','四季豆','空心菜','韭菜','韭黄','豆芽','粉丝','大米','小米','番薯','杂粮','面条','云吞','馄饨','饺子','肠粉','面粉','姜','葱','蒜','沙姜','时蔬'];
+  dict.forEach(k=>{ if(name.includes(k)) out.push(k); });
+  if(!out.length){
+    if(sourceCat.includes('碳水')||sourceCat==='主食') out.push('大米');
+    else if(sourceCat.includes('蛋白质')||['牛肉','猪肉','鸡肉','鱼虾海鲜','蛋豆腐','汤类'].includes(sourceCat)) out.push(sourceCat==='鱼虾海鲜'?'海鲜':'主菜食材');
+    else out.push('时蔬');
+  }
+  return uniq(out);
+}
+function ingredientObjectsForDish(dishName,sourceCat=''){
+  const found=findDishEntry(dishName);
+  if(found?.dish?.ingredients?.length){
+    return found.dish.ingredients.filter(x=>x && x.name && x.name.trim()).map(x=>({name:x.name.trim(),text:x.amount?`${x.name.trim()} · ${x.amount}`:x.name.trim()}));
+  }
+  return inferIngredientsFromDish(dishName, found?.catName || sourceCat).map(name=>({name,text:name}));
+}
+function classifyIngredient(name,fallback='vegfruit'){
+  const proteinKeys=['牛','猪','鸡','鱼','虾','海鲜','花甲','带鱼','鱿鱼','排骨','猪骨','肉','蛋','豆腐','皮蛋','牛腩'];
+  const carbKeys=['米','饭','粥','面','粉','肠粉','饺','馄饨','云吞','包子','番薯','杂粮'];
+  if(proteinKeys.some(k=>name.includes(k)))return 'protein';
+  if(carbKeys.some(k=>name.includes(k)))return 'carb';
+  return fallback==='protein' && (name.includes('姜')||name.includes('葱')||name.includes('蒜')) ? 'vegfruit' : (fallback==='carb'?'carb':'vegfruit');
+}
+function buildShopIngredients(days){
+  const foods={protein:new Set(),vegfruit:new Set(),carb:new Set()};
+  days.forEach(di=>{
+    if(!plan[di])return;
+    MEALS.forEach(m=>NUT.forEach(n=>(plan[di][m]?.[n]||[]).forEach(dishName=>{
+      ingredientObjectsForDish(dishName,n).forEach(obj=>{
+        const cls=classifyIngredient(obj.name,n);
+        foods[cls].add(obj.text);
+      });
+    })));
+  });
+  return foods;
+}
+function rShop(){
+  const el=document.getElementById('p-shop');
+  if(!plan){el.innerHTML=`<div class="empty">请先在「${panelNames.plan||DEFAULT_PANEL_NAMES.plan}」生成食谱</div>`;return;}
+  const sorted=[...buyDays].sort((a,b)=>a-b);
+  const periods=sorted.map((bd,i)=>{const nextBd=sorted[i+1]??7;const days=[];for(let d=bd;d<nextBd;d++)days.push(d);return{bd,days};});
+  const totalUniq=new Set();
+  plan.forEach(day=>MEALS.forEach(m=>NUT.forEach(n=>(day[m]?.[n]||[]).forEach(dishName=>{ ingredientObjectsForDish(dishName,n).forEach(obj=>totalUniq.add(obj.text)); }))));
+  let h=`<div class="shop-hd">
+    <p>共 <strong>${totalUniq.size}</strong> 项食材 · 按买菜日分期汇总</p>
+    <button class="btn btn-p" onclick="copyMenu()">复制菜单</button>
+  </div>`;
+  periods.forEach(({bd,days})=>{
+    const foods=buildShopIngredients(days);
+    if(!NUT.some(n=>foods[n].size>0))return;
+    const endDay=days[days.length-1];
+    h+=`<div class="period-sec"><div class="period-hd">
+      <h4>🛒 ${fmtDayWithDate(bd)} 采购</h4>
+      <span class="period-range">覆盖 ${fmtDayWithDate(days[0])}${days.length>1?' ~ '+fmtDayWithDate(endDay):''}</span>
+    </div><div class="period-rows">`;
+    NUT.forEach(n=>{
+      const fs=[...foods[n]];if(!fs.length)return;
+      h+=`<div class="period-row"><div class="period-row-label">${NC[n]}</div><div class="period-row-items">`;
+      fs.forEach(f=>{h+=`<button class="shop-chip ${shopDone[f]?'done':''}" onclick="toggleDone('${esc(f)}')"><span class="chk"></span><span>${f}</span></button>`;});
+      h+=`</div></div>`;
+    });
+    h+=`</div></div>`;
+  });
+  el.innerHTML=h;
+}
+function toggleDone(f){shopDone[f]=!shopDone[f];savePlannerState();rShop();}
+function copyMenu(){
+  if(!plan)return;
+  const lines=['本周家庭食谱\n'];
+  plan.forEach((d,i)=>{
+    const owner=getOwner(i);
+    lines.push(`【${fmtDayWithDate(i)}】${buyDays.includes(i)?'🛒':''}${owner?` · 负责人：${owner}`:''}`);
+    MEALS.forEach(m=>{lines.push(`  ${ML[m]}：`);lines.push(`    蛋白质：${(d[m]?.protein||[]).join('、')||'—'}`);lines.push(`    果蔬：  ${(d[m]?.vegfruit||[]).join('、')||'—'}`);lines.push(`    碳水：  ${(d[m]?.carb||[]).join('、')||'—'}`);});
+    lines.push('');
+  });
+  navigator.clipboard.writeText(lines.join('\n')).then(()=>alert('✓ 已复制'));
+}
+
+renderTabs();
+applyAppTitle();
+render();
+</script>
+</body>
+</html>
