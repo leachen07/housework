@@ -754,15 +754,65 @@ body{
   .drawer-sub{padding:8px;gap:6px}
   .drawer-subitem{padding:7px 9px}
 }
+
+
+/* ===== Firebase sync/login additions ===== */
+.firebase-auth-gate{
+  position:fixed;inset:0;z-index:9999;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,rgba(246,250,247,.96),rgba(255,255,255,.98));
+  padding:24px;
+}
+.firebase-auth-card{
+  width:min(420px,100%);background:#fff;border:1px solid var(--bd);border-radius:22px;
+  box-shadow:0 18px 60px rgba(31,45,36,.12);padding:24px;
+}
+.firebase-auth-card h2{font-size:20px;margin-bottom:8px;color:var(--tx)}
+.firebase-auth-card p{font-size:13px;color:var(--tx2);line-height:1.6;margin-bottom:16px}
+.firebase-auth-card label{display:block;font-size:12px;font-weight:700;color:var(--tx2);margin:12px 0 6px}
+.firebase-auth-card input{width:100%;font-size:14px;padding:10px 12px;border:1px solid var(--bd2);border-radius:12px;background:var(--sf2);outline:none}
+.firebase-auth-card input:focus{border-color:var(--p1);background:#fff;box-shadow:0 0 0 3px rgba(155,184,160,.13)}
+.firebase-auth-card .btn{width:100%;margin-top:16px;padding:10px 14px}
+.firebase-auth-error{display:none;margin-top:12px;font-size:12px;line-height:1.5;color:var(--rd);background:var(--rd-bg);border:1px solid var(--rd-b);border-radius:12px;padding:10px}
+.firebase-auth-note{font-size:12px;color:var(--tx3);margin-top:12px;line-height:1.5}
+.sync-chip{
+  font-size:11px;background:rgba(255,255,255,.22);color:#fff;
+  border:1px solid rgba(255,255,255,.36);border-radius:999px;
+  padding:4px 10px;backdrop-filter:blur(4px);white-space:nowrap
+}
+.sync-chip.warn{background:rgba(168,87,99,.18);border-color:rgba(255,255,255,.45)}
+.sync-logout{
+  border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.18);color:#fff;
+  border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:inherit
+}
+.sync-logout:hover{background:rgba(255,255,255,.28)}
+@media(max-width:560px){.sync-chip{display:none}.sync-logout{display:none}.firebase-auth-card{padding:20px;border-radius:18px}}
+
 </style>
 </head>
 <body data-theme="lib">
+<div class="firebase-auth-gate" id="firebase-auth-gate">
+  <form class="firebase-auth-card" onsubmit="firebaseLogin(event)">
+    <h2>家庭成员登录</h2>
+    <p>登录后，你和家人会读取同一份云端数据。一个人修改后，其他人重新打开或在线时会看到最新结果。</p>
+    <label for="firebase-email">邮箱</label>
+    <input id="firebase-email" type="email" autocomplete="email" placeholder="family@example.com" required>
+    <label for="firebase-password">密码</label>
+    <input id="firebase-password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+    <button class="btn btn-p" type="submit" id="firebase-login-btn">登录并同步</button>
+    <div class="firebase-auth-error" id="firebase-auth-error"></div>
+    <div class="firebase-auth-note">如果这里提示 Firebase config 未设置，请先把 Firebase 控制台里的完整 config 粘贴到代码顶部。</div>
+  </form>
+</div>
+
 <div class="hdr">
   <div class="hdr-title">
     <h1 id="app-title">🍽️ 家庭食谱规划</h1>
     <button class="hdr-edit" title="编辑网页名称" onclick="renameAppTitle()">✎</button>
   </div>
   <span class="hdr-tag">体验版</span>
+  <span class="sync-chip warn" id="sync-status">未登录</span>
+  <button class="sync-logout" id="sync-logout" onclick="firebaseLogout()" style="display:none">退出</button>
 </div>
 <div class="tabs" id="tabs"></div>
 <div class="content" id="content">
@@ -791,7 +841,22 @@ body{
   </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+
 <script>
+/* ===== Firebase config: replace this block with the exact config from Firebase Console ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDOfWVMGb4t6gnze827RxvH2vlRLfDeld0",
+  authDomain: "housework-4f375.firebaseapp.com",
+  databaseURL: "https://housework-4f375-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "housework-4f375",
+  storageBucket: "housework-4f375.firebasestorage.app",
+  messagingSenderId: "6638511619",
+  appId: "1:6638511619:web:12796c79ec98454909d036"
+};
+
 const DEFAULT=[
   {name:'早餐-蛋白质',dishes:['水煮蛋','蒸水蛋','番茄炒蛋','牛奶','豆浆']},
   {name:'早餐-果蔬',  dishes:['凉拌黄瓜','番茄','苹果','香蕉','蓝莓']},
@@ -816,6 +881,185 @@ const NC={protein:'蛋白质',vegfruit:'果蔬',carb:'碳水'};
 function mkD(d){return typeof d==='string'?{name:d,image:null,ingredients:[],steps:[]}:{image:null,ingredients:[],steps:[],...d};}
 function mkC(c){return{name:c.name,mo:c.mo||false,dishes:c.dishes.map(mkD)};}
 function esc(s){return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+
+
+/* ===== Firebase shared sync helpers ===== */
+const FIREBASE_STATE_PATH='houseworkSharedState';
+let firebaseApp=null,firebaseAuth=null,firebaseDb=null,firebaseRef=null,firebaseUser=null;
+let firebaseReady=false,firebaseSubscribed=false,isApplyingRemote=false,hasReceivedRemote=false;
+let firebaseSaveTimer=null,lastSavedJson='';
+
+function firebaseConfigIsComplete(){
+  return FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes('PASTE_') && FIREBASE_CONFIG.appId && !FIREBASE_CONFIG.appId.includes('PASTE_') && FIREBASE_CONFIG.databaseURL;
+}
+function setSyncStatus(text,type='warn'){
+  const el=document.getElementById('sync-status');
+  if(!el)return;
+  el.textContent=text;
+  el.classList.toggle('warn',type!=='ok');
+}
+function showAuthGate(show=true){
+  const el=document.getElementById('firebase-auth-gate');
+  if(el)el.style.display=show?'flex':'none';
+}
+function setAuthError(msg){
+  const el=document.getElementById('firebase-auth-error');
+  if(!el)return;
+  el.textContent=msg||'';
+  el.style.display=msg?'block':'none';
+}
+function getSharedState(){
+  if(weekAnchor){
+    if(plan)planByWeek[weekAnchor]=plan;
+    else delete planByWeek[weekAnchor];
+  }
+  lib=lib.map(capCategoryDishes);
+  return {
+    version:1,
+    appState:{
+      lib,planByWeek,plan,shopDone,people,buyDays,selCat,selMeal,selNut,
+      panelOrder,panelNames,weekAnchor,appTitle,ownerByWeek
+    },
+    updatedAt:new Date().toISOString(),
+    updatedBy:firebaseUser?.email||''
+  };
+}
+function writeLocalBackupsOnly(){
+  try{
+    localStorage.setItem(STATE_KEY, JSON.stringify({lib,planByWeek,plan,shopDone,people,buyDays,selCat,selMeal,selNut}));
+    localStorage.setItem('mealPlannerUiPrefsV3', JSON.stringify({panelOrder,panelNames,weekAnchor,appTitle,ownerByWeek}));
+  }catch(e){console.warn('本地备份失败',e);}
+}
+function applySharedState(remote){
+  const saved=remote?.appState||remote;
+  if(!saved||typeof saved!=='object')return;
+  isApplyingRemote=true;
+  try{
+    if(Array.isArray(saved.lib)&&saved.lib.length)lib=normalizeLoadedLib(saved.lib).map(capCategoryDishes);
+    if(saved.planByWeek&&typeof saved.planByWeek==='object')planByWeek=saved.planByWeek;
+    if(saved.shopDone&&typeof saved.shopDone==='object')shopDone=saved.shopDone;
+    if([2,3].includes(Number(saved.people)))people=Number(saved.people);else people=3;
+    if(Array.isArray(saved.buyDays)&&saved.buyDays.length)buyDays=saved.buyDays.map(Number).filter(n=>n>=0&&n<=6);
+    if(!buyDays.length)buyDays=[0,2,5];
+    if(Number.isInteger(saved.selCat))selCat=Math.max(0,Math.min(saved.selCat,lib.length-1));
+    if(saved.selMeal&&['breakfast','lunch','dinner'].includes(saved.selMeal))selMeal=saved.selMeal;
+    if(saved.selNut&&['protein','vegfruit','carb'].includes(saved.selNut))selNut=saved.selNut;
+    if(Array.isArray(saved.panelOrder)){
+      const filtered=saved.panelOrder.filter(id=>DEFAULT_PANEL_NAMES[id]);
+      if(filtered.length===3)panelOrder=filtered;
+    }
+    if(saved.panelNames&&typeof saved.panelNames==='object')panelNames={...DEFAULT_PANEL_NAMES,...saved.panelNames};
+    if(saved.weekAnchor)weekAnchor=saved.weekAnchor;
+    if(saved.appTitle)appTitle=saved.appTitle;
+    if(saved.ownerByWeek&&typeof saved.ownerByWeek==='object')ownerByWeek=saved.ownerByWeek;
+    if(saved.plan!==undefined)plan=saved.plan;
+    else plan=planByWeek[weekAnchor]||null;
+    if(!weekAnchor)weekAnchor=toDateInputValue(getMonday(new Date()));
+    getWeekOwners();
+    selCat=getCatIndexForSelection();
+    writeLocalBackupsOnly();
+    applyAppTitle();
+    renderTabs();
+    render();
+  }catch(e){console.warn('应用云端数据失败',e);}
+  finally{isApplyingRemote=false;}
+}
+function scheduleFirebaseSave(reason='edit'){
+  if(isApplyingRemote||!firebaseReady||!firebaseUser||!firebaseRef)return;
+  clearTimeout(firebaseSaveTimer);
+  setSyncStatus('保存中…','warn');
+  firebaseSaveTimer=setTimeout(()=>saveSharedStateNow(reason),600);
+}
+async function saveSharedStateNow(reason='edit'){
+  if(isApplyingRemote||!firebaseReady||!firebaseUser||!firebaseRef)return;
+  try{
+    const payload=getSharedState();
+    payload.reason=reason;
+    payload.serverUpdatedAt=firebase.database.ServerValue.TIMESTAMP;
+    const json=JSON.stringify(payload.appState);
+    if(json===lastSavedJson){setSyncStatus('已同步','ok');return;}
+    await firebaseRef.set(payload);
+    lastSavedJson=json;
+    setSyncStatus('已同步','ok');
+  }catch(e){
+    console.error('Firebase 保存失败',e);
+    setSyncStatus('同步失败','warn');
+  }
+}
+function subscribeFirebaseState(){
+  if(firebaseSubscribed||!firebaseRef)return;
+  firebaseSubscribed=true;
+  setSyncStatus('加载云端…','warn');
+  firebaseRef.on('value',snap=>{
+    const data=snap.val();
+    if(!data){
+      hasReceivedRemote=true;
+      saveSharedStateNow('initial-seed');
+      return;
+    }
+    hasReceivedRemote=true;
+    lastSavedJson=JSON.stringify((data.appState||data));
+    applySharedState(data);
+    setSyncStatus('已同步','ok');
+  },err=>{
+    console.error('Firebase 读取失败',err);
+    setSyncStatus('读取失败','warn');
+    setAuthError('无法读取云端数据：'+(err?.message||err));
+  });
+}
+function initFirebaseSync(){
+  if(!firebaseConfigIsComplete()){
+    showAuthGate(true);
+    setSyncStatus('配置缺失','warn');
+    setAuthError('Firebase config 还没有完整填写。请把 Firebase 控制台里的完整 config 粘贴到代码顶部 FIREBASE_CONFIG。');
+    return;
+  }
+  try{
+    firebaseApp=firebase.initializeApp(FIREBASE_CONFIG);
+    firebaseAuth=firebase.auth();
+    firebaseDb=firebase.database();
+    firebaseRef=firebaseDb.ref(FIREBASE_STATE_PATH);
+    firebaseAuth.onAuthStateChanged(user=>{
+      firebaseUser=user;
+      const out=document.getElementById('sync-logout');
+      if(user){
+        firebaseReady=true;
+        showAuthGate(false);
+        if(out)out.style.display='inline-block';
+        setSyncStatus('加载云端…','warn');
+        subscribeFirebaseState();
+      }else{
+        firebaseReady=false;
+        showAuthGate(true);
+        if(out)out.style.display='none';
+        setSyncStatus('未登录','warn');
+      }
+    });
+  }catch(e){
+    console.error('Firebase 初始化失败',e);
+    showAuthGate(true);
+    setSyncStatus('初始化失败','warn');
+    setAuthError('Firebase 初始化失败：'+(e?.message||e));
+  }
+}
+function firebaseLogin(event){
+  if(event)event.preventDefault();
+  setAuthError('');
+  if(!firebaseConfigIsComplete()){
+    setAuthError('Firebase config 还没有完整填写。');
+    return;
+  }
+  const email=(document.getElementById('firebase-email')?.value||'').trim();
+  const password=document.getElementById('firebase-password')?.value||'';
+  const btn=document.getElementById('firebase-login-btn');
+  if(btn){btn.disabled=true;btn.textContent='登录中…';}
+  firebase.auth().signInWithEmailAndPassword(email,password).catch(err=>{
+    setAuthError('登录失败：'+(err?.message||err));
+  }).finally(()=>{if(btn){btn.disabled=false;btn.textContent='登录并同步';}});
+}
+function firebaseLogout(){
+  if(firebaseAuth)firebaseAuth.signOut();
+}
 
 let lib=DEFAULT.map(mkC);
 let plan=null,shopDone={},curTab='lib';
@@ -955,6 +1199,7 @@ function savePlannerState(){
       lib,planByWeek,plan,shopDone,people,buyDays,selCat,selMeal,selNut
     }));
   }catch(e){console.warn('保存失败',e);}
+  scheduleFirebaseSave('planner-state');
 }
 function loadPlannerState(){
   try{
@@ -1056,6 +1301,7 @@ function renameAppTitle(){
 }
 function saveUiPrefs(){
   try{ localStorage.setItem('mealPlannerUiPrefsV3', JSON.stringify({panelOrder,panelNames,weekAnchor,appTitle,ownerByWeek})); }catch(e){}
+  scheduleFirebaseSave('ui-prefs');
 }
 function loadUiPrefs(){
   try{
@@ -1657,6 +1903,7 @@ function copyMenu(){
 renderTabs();
 applyAppTitle();
 render();
+initFirebaseSync();
 </script>
 </body>
 </html>
