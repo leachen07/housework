@@ -78,6 +78,70 @@ body{
   border:1px solid rgba(255,255,255,.36);border-radius:999px;
   padding:4px 10px;backdrop-filter:blur(4px)
 }
+.hdr-actions{display:flex;align-items:center;gap:6px}
+.hdr-btn{
+  font-size:12px;background:rgba(255,255,255,.22);color:#fff;
+  border:1px solid rgba(255,255,255,.36);border-radius:999px;
+  padding:4px 12px;cursor:pointer;font-family:inherit;
+  backdrop-filter:blur(4px);transition:background .15s,transform .1s
+}
+.hdr-btn:hover{background:rgba(255,255,255,.32)}
+.hdr-btn:active{transform:scale(.96)}
+.hdr-help{background:rgba(255,255,255,.32);font-weight:500}
+@media(max-width:640px){
+  .hdr-btn{font-size:11px;padding:3px 9px}
+  .hdr-actions{gap:4px}
+}
+
+/* ═══ Help modal (v39) ═══ */
+.help-modal{
+  display:none;position:fixed;inset:0;z-index:250;
+  background:linear-gradient(135deg,rgba(253,246,230,.78),rgba(244,236,215,.78));
+  backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px
+}
+.help-modal.open{display:flex}
+.help-modal-box{
+  background:#fffdf6;border:1px solid var(--bd);border-radius:18px;
+  box-shadow:0 20px 60px rgba(60,50,30,.18);
+  width:100%;max-width:760px;max-height:92vh;
+  display:flex;flex-direction:column;overflow:hidden
+}
+.help-modal-hd{
+  display:flex;align-items:center;gap:8px;padding:14px 20px;
+  background:linear-gradient(135deg,#f4ead1,#faf3dc);border-bottom:1px solid var(--bd)
+}
+.help-modal-hd h3{flex:1;margin:0;font-size:15px;font-weight:700;color:#5c4a1f}
+.help-modal-close{
+  width:28px;height:28px;border-radius:50%;border:none;background:rgba(0,0,0,.06);
+  color:#7a6540;cursor:pointer;font-size:13px
+}
+.help-modal-close:hover{background:rgba(0,0,0,.12)}
+.help-modal-body{
+  flex:1;overflow-y:auto;padding:20px 28px;background:#fffdf6;
+  line-height:1.7;color:#3a3328;font-size:14px
+}
+.help-h1{font-size:20px;font-weight:700;margin:0 0 12px;color:#5c4a1f}
+.help-h2{font-size:17px;font-weight:700;margin:22px 0 10px;color:#5c4a1f;border-bottom:1px solid rgba(182,160,110,.25);padding-bottom:4px}
+.help-h3{font-size:15px;font-weight:700;margin:18px 0 8px;color:#6b5530}
+.help-h4{font-size:14px;font-weight:700;margin:14px 0 6px;color:#6b5530}
+.help-p{margin:0 0 10px;color:#3a3328}
+.help-ul,.help-ol{margin:6px 0 12px 22px;padding:0}
+.help-ul li,.help-ol li{margin:3px 0;color:#3a3328}
+.help-quote{border-left:3px solid #d4b472;padding:6px 12px;margin:8px 0;background:#faf3dc;color:#6b5530;border-radius:0 6px 6px 0;font-size:13px}
+.help-code{background:#f4ead1;padding:10px 14px;border-radius:8px;overflow-x:auto;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;margin:10px 0;white-space:pre}
+.help-hr{border:none;border-top:1px solid rgba(182,160,110,.3);margin:20px 0}
+.help-tbl{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+.help-tbl th,.help-tbl td{border:1px solid rgba(182,160,110,.3);padding:6px 10px;text-align:left}
+.help-tbl th{background:#f4ead1;color:#5c4a1f;font-weight:700}
+.help-tbl tr:nth-child(even) td{background:#fdfaf0}
+code{background:#f4ead1;color:#6b5530;padding:1px 5px;border-radius:3px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:92%}
+@media(max-width:640px){
+  .help-modal{padding:10px}
+  .help-modal-body{padding:16px 18px;font-size:13px}
+  .help-h1{font-size:18px}
+  .help-h2{font-size:16px}
+  .help-h3{font-size:14px}
+}
 
 /* TABS */
 .tabs{
@@ -107,8 +171,8 @@ body{
 .tab-edit:hover{background:var(--sf2);color:var(--tab-c)}
 .tab-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* CONTENT */
-.content{flex:1;overflow:hidden;display:flex;flex-direction:column;position:relative}
-.panel{display:none;flex:1;overflow:hidden}.panel.active{display:flex}
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column;position:relative;min-height:0}
+.panel{display:none;flex:1;overflow:hidden;min-height:0}.panel.active{display:flex;min-height:0}
 
 /* BUTTONS & INPUTS */
 .btn{
@@ -205,9 +269,236 @@ body{
 .new-cat-bar .inp{flex:1;min-width:120px}
 .empty-tip{color:var(--tx3);font-size:13px}
 
+
+
+/* ═══════════════════════════════════════
+   PLAN C — LIBRARY LAYOUT
+   ═══════════════════════════════════════ */
+.lib-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.lib-title{flex:1;min-width:160px;display:flex;flex-direction:column;gap:2px}
+.lib-title span{font-size:16px;font-weight:700;color:var(--tx)}
+.lib-title small{font-size:11px;color:var(--tx3)}
+.meal-seg{display:inline-flex;background:var(--sf2);border:1px solid var(--bd);border-radius:999px;padding:3px;gap:2px}
+.meal-seg-btn{
+  font-family:inherit;font-size:13px;padding:6px 16px;border:none;background:none;color:var(--tx2);
+  cursor:pointer;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font-weight:500;
+  transition:.18s
+}
+.meal-seg-btn em{font-style:normal;font-size:11px;color:var(--tx3);font-weight:400}
+.meal-seg-btn:hover{color:var(--tx)}
+.meal-seg-btn.on{background:linear-gradient(135deg,var(--hg1),var(--hg2));color:#fff;font-weight:700;box-shadow:var(--shadow-sm)}
+.meal-seg-btn.on em{color:rgba(255,255,255,.75)}
+
+.bk-hint,.ld-hint{
+  font-size:12px;color:var(--tx2);background:var(--sf);border:1px solid var(--bd);border-radius:10px;
+  padding:8px 12px;line-height:1.55
+}
+.ld-hint .tag-m,.ld-hint .tag-combo{margin:0 2px}
+
+.bk-wrap{display:flex;flex-direction:column;gap:12px}
+.bk-group{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:11px 13px;box-shadow:var(--shadow-sm)}
+.bk-group-hd{font-size:13px;font-weight:600;color:var(--tx);display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.bk-group-hd em{font-style:normal;font-size:11px;color:var(--tx3);font-weight:400;margin-left:auto}
+.bk-kind-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.bk-kind-dot.k-drink{background:#85b7eb}
+.bk-kind-dot.k-egg{background:#fac775}
+.bk-kind-dot.k-main{background:#c0dd97}
+.bk-kind-dot.k-other{background:#d3d1c7}
+.bk-chips{display:flex;flex-wrap:wrap;gap:8px;min-height:24px}
+.dchip.k-drink{border-color:#85b7eb;background:#e6f1fb}
+.dchip.k-egg{border-color:#fac775;background:#faeeda}
+.dchip.k-main{border-color:#c0dd97;background:#eaf3de}
+.dchip.k-other{background:var(--sf)}
+.empty-chip{font-size:12px;color:var(--tx3);padding:4px 10px;background:none;font-style:italic}
+
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.nut-col{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-sm)}
+.nut-col.nc-protein{background:linear-gradient(180deg,#fdf5ff 0%,var(--sf) 40%)}
+.nut-col.nc-vegfruit{background:linear-gradient(180deg,#f8fff2 0%,var(--sf) 40%)}
+.nut-col.nc-carb{background:linear-gradient(180deg,#fffbe8 0%,var(--sf) 40%)}
+.nut-col-hd{display:flex;align-items:center;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+.nut-col-hd em{font-style:normal;font-size:11px;color:var(--tx3);margin-left:auto}
+.nut-col-badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px}
+.nut-col-badge.protein{background:#f0dff7;color:#7b2cbf}
+.nut-col-badge.vegfruit{background:#d9f2c6;color:#3e6b1a}
+.nut-col-badge.carb{background:#fcedc4;color:#9a6b0c}
+.nut-col-chips{display:flex;flex-wrap:wrap;gap:7px;min-height:30px}
+.dchip.nut-protein{border-color:#e7ccf2}
+.dchip.nut-vegfruit{border-color:#c9e5b0}
+.dchip.nut-carb{border-color:#f0d895}
+.dchip .dname{font-size:13px;color:var(--tx)}
+.nut-col-add{display:flex;gap:6px;margin-top:4px}
+.nut-col-add .inp{flex:1}
+
+.tag-m{font-size:10px;padding:1px 6px;border-radius:4px;font-weight:600;white-space:nowrap}
+.tag-m.tag-any{background:#e2e2e2;color:#555}
+.tag-m.tag-lunch{background:#fde2c8;color:#8a5a1a}
+.tag-m.tag-dinner{background:#dbe0ff;color:#3b4da0}
+.tag-combo{font-size:10px;padding:1px 6px;border-radius:4px;background:#ffe4b5;color:#8a5a1a;font-weight:600;white-space:nowrap}
+.tag-meat{font-size:10px;padding:1px 6px;border-radius:4px;background:#f0dff7;color:#6d28a6;font-weight:500;white-space:nowrap}
+
+
+.add-bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.add-bar .inp{flex:1;min-width:140px}
+.add-hint{font-size:11px;color:var(--tx3);line-height:1.5;margin-top:6px;padding:0 2px}
+.inp.inp-xs{font-size:12px;padding:4px 8px;min-width:0}
+.btn.btn-xs{font-size:11px;padding:4px 10px}
+
+/* DETAIL PANEL — new fields */
+.nut-multi{display:flex;gap:8px;flex-wrap:wrap}
+.nut-chk{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  border:1.5px solid var(--bd2);background:var(--sf);cursor:pointer;font-size:13px;color:var(--tx);
+  transition:.15s;user-select:none
+}
+.nut-chk:hover{border-color:var(--p1)}
+.nut-chk.on{background:linear-gradient(135deg,var(--hg1),var(--hg2));color:#fff;border-color:transparent;font-weight:600}
+.nut-chk .chk-box{width:13px;height:13px;border-radius:3px;border:1.5px solid var(--bd2);background:#fff;position:relative}
+.nut-chk.on .chk-box{background:#fff;border-color:#fff}
+.nut-chk.on .chk-box:after{content:'';position:absolute;left:3px;top:0;width:4px;height:8px;border-right:1.5px solid var(--p2);border-bottom:1.5px solid var(--p2);transform:rotate(45deg)}
+.meal-radio{display:flex;gap:6px;flex-wrap:wrap}
+.meal-radio label{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;
+  border:1.5px solid var(--bd2);background:var(--sf);cursor:pointer;font-size:13px;color:var(--tx);transition:.15s
+}
+.meal-radio label:hover{border-color:var(--p1)}
+.meal-radio input{display:none}
+.meal-radio label.on{background:var(--sf2);border-color:var(--p1);color:var(--p2);font-weight:600}
+.bk-switch{display:flex;align-items:center;gap:8px}
+.bk-switch-btn{
+  padding:5px 12px;border-radius:999px;border:1.5px solid var(--bd2);background:var(--sf);cursor:pointer;
+  font-size:13px;color:var(--tx);font-family:inherit;transition:.15s
+}
+.bk-switch-btn.on{background:var(--sf2);border-color:var(--p1);color:var(--p2);font-weight:600}
+
+/* ═══ mobile ═══ */
+@media(max-width:640px){
+  .three-col{grid-template-columns:1fr;gap:10px}
+  .lib-head{flex-direction:column;align-items:flex-start;gap:10px}
+  .meal-seg{width:100%;justify-content:space-between}
+  .meal-seg-btn{flex:1;padding:7px 8px;font-size:12px;justify-content:center}
+  .meal-seg-btn em{display:none}
+  .add-bar{flex-wrap:wrap}
+  .add-bar .inp{min-width:100%;order:1}
+  .add-bar select{flex:1}
+  .add-bar button{flex:1}
+}
+
+
+/* v20: sidebar hidden, main takes full width */
+.lib-sb{display:none !important}
+#p-lib{flex-direction:column !important;min-height:0;height:100%}
+.lib-main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;display:flex;flex-direction:column;gap:14px;width:100%;min-height:0;height:100%;max-height:100%}
+
+/* ═══════════════════════════════════════
+   LIB — TABLE-STYLE LAYOUT (v21)
+   ═══════════════════════════════════════ */
+.lib-table{display:flex;flex-direction:column;gap:0;border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:var(--sf);box-shadow:var(--shadow-sm)}
+.lib-row{display:grid;grid-template-columns:110px 1fr;border-top:1px solid var(--bd)}
+.lib-row:first-child{border-top:none}
+.lib-cell{padding:12px 14px}
+.lib-cell-nut{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-right:1px solid var(--bd);background:var(--sf2)}
+.nut-cell-pt{background:linear-gradient(135deg,#f7eafc 0%,#f0ddf8 100%)}
+.nut-cell-vg{background:linear-gradient(135deg,#eaf7dc 0%,#dbf0c4 100%)}
+.nut-cell-cb{background:linear-gradient(135deg,#fdf3d4 0%,#f9e6a8 100%)}
+.nut-cnt{font-style:normal;font-size:11px;color:var(--tx3);font-weight:400}
+
+.meat-card{border:1px solid var(--bd);border-radius:10px;margin-bottom:8px;background:var(--sf);overflow:hidden}
+.meat-card:last-child{margin-bottom:0}
+.meat-card.open{border-color:var(--p1)}
+.meat-card-hd{
+  width:100%;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--sf2);
+  border:none;cursor:pointer;font-family:inherit;transition:.15s
+}
+.meat-card-hd:hover{background:#f0ebf8}
+.meat-card.open .meat-card-hd{background:#f0ebf8;border-bottom:1px solid var(--bd)}
+.meat-name{font-size:13px;font-weight:600;color:var(--tx);flex:1;text-align:left}
+.meat-cnt{font-style:normal;font-size:11px;color:var(--tx3);font-weight:400}
+.meat-arrow{font-size:11px;color:var(--tx3);font-weight:400;width:14px;text-align:center}
+.meat-card-body{padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px}
+.meat-manage{margin-top:8px;text-align:right}
+
+.nut-chips-simple{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:24px}
+.inline-add{display:flex;gap:6px;margin-top:4px;width:100%}
+.inline-add .inp{flex:1}
+
+@media(max-width:640px){
+  .lib-row{grid-template-columns:88px 1fr}
+  .lib-cell{padding:10px 10px}
+  .meat-name{font-size:12px}
+}
+
 /* ═══════════════════════════════════════
    DETAIL PANEL
    ═══════════════════════════════════════ */
+
+/* ════════ v31: Create-dish modal ════════ */
+.v30-dish-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;padding-bottom:4px;border-bottom:1px dashed var(--bd)}
+.v30-dish-head-label{font-size:11px;color:var(--tx3);font-weight:500;letter-spacing:.3px}
+.v30-head-add{
+  width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;
+  border:none;background:var(--p1);color:#fff;border-radius:7px;font-size:15px;line-height:1;cursor:pointer;
+  font-family:inherit;transition:.12s;flex-shrink:0
+}
+.v30-head-add:hover{background:var(--p2);transform:translateY(-1px)}
+
+.cd-modal{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:linear-gradient(135deg,rgba(253,246,230,.72),rgba(244,236,215,.72));
+  backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;padding:20px
+}
+.cd-modal.open{display:flex}
+.cd-modal-box{
+  background:#fffdf6;
+  border:1px solid var(--bd);
+  border-radius:18px;
+  box-shadow:0 20px 60px rgba(60,50,30,.18);
+  width:100%;max-width:480px;max-height:min(88vh,760px);
+  display:flex;flex-direction:column;overflow:hidden
+}
+.cd-modal-hd{
+  display:flex;align-items:center;gap:8px;padding:14px 18px;
+  background:linear-gradient(135deg,#f4ead1,#faf3dc);
+  border-bottom:1px solid var(--bd)
+}
+.cd-modal-hd h3{flex:1;margin:0;font-size:15px;font-weight:700;color:#5c4a1f}
+.cd-close{
+  width:28px;height:28px;border-radius:50%;border:none;background:rgba(0,0,0,.06);
+  color:#7a6540;cursor:pointer;font-size:13px;font-family:inherit
+}
+.cd-close:hover{background:rgba(0,0,0,.12)}
+.cd-modal-body{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px;background:#fffdf6}
+.cd-modal-ft{display:flex;gap:8px;align-items:center;padding:12px 18px;background:#faf5e7;border-top:1px solid var(--bd)}
+.cd-sec{display:flex;flex-direction:column;gap:6px}
+.cd-sec label.sec-lbl{font-size:11px;color:var(--tx3);font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.cd-sec .inp{width:100%;box-sizing:border-box}
+.cd-radios{display:flex;gap:6px;flex-wrap:wrap}
+.cd-radios label{
+  display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;
+  border:1px solid var(--bd2);background:#fff;font-size:12px;color:var(--tx);cursor:pointer;transition:.12s
+}
+.cd-radios label:hover{border-color:var(--p1)}
+.cd-radios label.on{background:var(--p1);color:#fff;border-color:var(--p1);font-weight:600}
+.cd-img-slot{
+  width:100%;height:120px;border:2px dashed var(--bd2);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;background:#fff
+}
+.cd-img-slot:hover{border-color:var(--p1)}
+.cd-img-slot img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.cd-img-lbl{font-size:12px;color:var(--tx3);z-index:1}
+.cd-steps-list{display:flex;flex-direction:column;gap:6px}
+.cd-step-row{display:flex;gap:6px;align-items:flex-start}
+.cd-step-num{width:22px;height:22px;border-radius:50%;background:var(--p1);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:5px}
+.cd-step-ta{flex:1;font-family:inherit;padding:6px 10px;font-size:13px;border:1px solid var(--bd2);border-radius:8px;background:#fafbf8;resize:none;min-height:50px;outline:none}
+.cd-step-ta:focus{border-color:var(--p1);background:#fff}
+.cd-step-del{color:var(--tx3);cursor:pointer;padding:4px;border-radius:5px;font-size:12px;margin-top:4px}
+.cd-step-del:hover{color:var(--rd);background:var(--rd-bg)}
+@media(max-width:520px){
+  .cd-modal{padding:8px}
+  .cd-modal-box{max-height:96vh}
+}
+
 .d-ov{position:absolute;inset:0;background:rgba(30,38,32,.18);display:none;z-index:40;backdrop-filter:blur(2px)}
 .d-pn{
   position:absolute;right:0;top:0;bottom:0;width:360px;background:var(--sf);
@@ -756,16 +1047,122 @@ body{
 }
 
 
+/* ===== v25: long cookbook page scrolling + non-breakfast maintenance ===== */
+html,body{height:auto;min-height:100%;overflow:auto}
+body{min-height:100vh}
+.content{overflow:visible;min-height:calc(100vh - 106px)}
+.panel{overflow:visible}
+#p-lib{height:auto!important;min-height:calc(100vh - 106px)!important;overflow:visible!important}
+#p-plan,#p-shop{overflow:visible!important}
+.lib-main{height:auto!important;max-height:none!important;overflow:visible!important}
+.meat-manage{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:10px;text-align:right}
+.meat-manage .inp{max-width:180px;min-width:120px}
+@media(max-width:640px){
+  .meat-manage{justify-content:stretch}
+  .meat-manage .inp,.meat-manage .btn{flex:1;max-width:none}
+}
+
+
+
+/* ===== v28 non-breakfast protein layout + full page scroll ===== */
+html,body{height:auto !important;min-height:100% !important;overflow:auto !important;}
+body{display:block !important;}
+.content{display:block !important;overflow:visible !important;min-height:auto !important;}
+.panel{display:none !important;overflow:visible !important;min-height:auto !important;}
+.panel.active{display:block !important;}
+#p-lib{height:auto !important;min-height:auto !important;}
+.lib-main{height:auto !important;max-height:none !important;overflow:visible !important;}
+#p-plan.panel.active,#p-shop.panel.active{display:flex !important;overflow:visible !important;}
+.d-ov{position:fixed !important;}
+.d-pn{position:fixed !important;}
+.nonbk-protein-wrap{display:block;}
+.protein-browser{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;align-items:stretch;width:100%;}
+.meat-sidebar{border:1px solid var(--bd);border-radius:16px;background:linear-gradient(180deg,var(--sf2),#fff);padding:10px;display:flex;flex-direction:column;gap:10px;min-height:260px;}
+.meat-sidebar-title{font-size:12px;font-weight:800;color:var(--tx3);letter-spacing:.5px;padding:2px 2px 0;}
+.meat-option-list{display:flex;flex-direction:column;gap:7px;}
+.meat-option{width:100%;display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border:1px solid var(--bd);border-radius:13px;background:rgba(255,255,255,.72);padding:9px 10px;cursor:pointer;font-family:inherit;color:var(--tx);text-align:left;transition:background .16s,border-color .16s,transform .12s,box-shadow .16s;}
+.meat-option:hover{background:#fff;border-color:var(--bd2);transform:translateX(2px);}
+.meat-option.on{background:linear-gradient(135deg,var(--p1),var(--p2));border-color:var(--p1);color:#fff;box-shadow:0 8px 18px rgba(84,105,90,.12);}
+.meat-option-name{font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.meat-option-count{font-style:normal;font-size:11px;color:var(--tx3);background:var(--sf3);border-radius:999px;padding:1px 7px;white-space:nowrap;}
+.meat-option.on .meat-option-count{color:rgba(255,255,255,.92);background:rgba(255,255,255,.2);}
+.meat-option-x,.dish-row-x,.dish-panel-delete{border:none;background:transparent;color:var(--tx3);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1;}
+.meat-option-x{width:20px;height:20px;border-radius:999px;font-size:13px;}
+.meat-option.on .meat-option-x{color:rgba(255,255,255,.8);}
+.meat-option-x:hover,.dish-row-x:hover{background:var(--rd-bg);color:var(--rd);}
+.meat-add-box{border-top:1px dashed var(--bd);padding-top:10px;display:flex;flex-direction:column;gap:7px;margin-top:auto;}
+.meat-add-box .inp{width:100%;}
+.meat-add-box .btn{width:100%;}
+.dish-panel{border:1px solid var(--bd);border-radius:16px;background:#fff;min-height:260px;box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column;}
+.dish-panel-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:linear-gradient(180deg,#fff,var(--sf2));border-bottom:1px solid var(--bd);}
+.dish-panel-title{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.dish-panel-title strong{font-size:15px;color:var(--tx);}
+.dish-panel-title small{font-size:12px;color:var(--tx3);}
+.dish-panel-delete{font-family:inherit;font-size:12px;border:1px solid var(--rd-b);color:var(--rd);border-radius:999px;padding:5px 10px;background:#fff;white-space:nowrap;}
+.dish-panel-delete:hover{background:var(--rd-bg);}
+.dish-panel-list{padding:12px 14px;display:flex;flex-direction:column;gap:7px;flex:1;}
+.dish-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:7px;align-items:center;border:1px solid var(--bd);background:var(--sf);border-radius:12px;padding:8px 10px;cursor:pointer;transition:background .14s,border-color .14s,transform .12s;}
+.dish-row:hover{background:var(--sf2);border-color:var(--bd2);transform:translateY(-1px);}
+.dish-row-name{font-size:13px;font-weight:650;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dish-row-x{width:20px;height:20px;border-radius:999px;font-size:13px;}
+.dish-add-row{padding:12px 14px;border-top:1px dashed var(--bd);display:flex;gap:8px;align-items:center;background:linear-gradient(180deg,#fff,var(--sf2));}
+.dish-add-row .inp{flex:1;min-width:0;}
+.empty-dish-panel{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--tx3);font-size:13px;padding:26px;line-height:1.7;}
+
+.v30-row{grid-template-columns:108px 220px minmax(0,1fr)!important}
+.v30-sub-cell{border-right:1px solid var(--bd);padding:8px 7px;display:flex;flex-direction:column;gap:4px;background:var(--sf2);min-height:0}
+.v30-sub-item{
+  display:flex;align-items:center;gap:6px;padding:6px 10px;border:none;background:transparent;
+  border-radius:8px;font-family:inherit;font-size:13px;color:var(--tx);cursor:pointer;
+  justify-content:space-between;transition:.12s;text-align:left;width:100%
+}
+.v30-sub-item:hover{background:rgba(255,255,255,.55)}
+.v30-sub-item.on{background:var(--p1);color:#fff;font-weight:600}
+.v30-sub-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.3}
+.v30-sub-count{font-style:normal;font-size:10px;color:var(--tx3);font-weight:400;background:rgba(255,255,255,.6);padding:1px 6px;border-radius:999px}
+.v30-sub-item.on .v30-sub-count{color:rgba(255,255,255,.9);background:rgba(255,255,255,.22)}
+.v30-sub-x{opacity:0;font-size:10px;color:rgba(255,255,255,.8);padding:0 2px;border-radius:3px;transition:.15s}
+.v30-sub-item:hover .v30-sub-x{opacity:.55}
+.v30-sub-item.on .v30-sub-x{opacity:.7}
+.v30-sub-x:hover{opacity:1!important;background:rgba(0,0,0,.15)}
+.v30-sub-add{display:flex;gap:4px;margin-top:4px;padding-top:6px;border-top:1px dashed var(--bd2)}
+.v30-sub-add .inp{flex:1;font-size:11px;padding:5px 8px;min-width:0}
+.v30-dish-cell{padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.v30-dish-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:20px}
+.v30-dish-add{display:flex;gap:5px;margin-top:auto;padding-top:6px;border-top:1px dashed var(--bd2)}
+.v30-dish-add .inp{flex:1;font-size:11px;padding:5px 9px;min-width:0}
+.v30-add-btn{
+  width:28px;height:28px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;
+  border:none;background:var(--p1);color:#fff;border-radius:7px;font-size:15px;line-height:1;cursor:pointer;
+  font-family:inherit;font-weight:500;transition:.12s
+}
+.v30-add-btn:hover{background:var(--p2);transform:translateY(-1px)}
+
+@media(max-width:760px){
+  .v30-row{grid-template-columns:86px 148px 1fr!important}
+  .v30-sub-cell{padding:5px 4px}
+  .v30-sub-item{padding:5px 7px;font-size:12px}
+  .v30-dish-cell{padding:8px 9px}
+}
+@media(max-width:520px){
+  .v30-row{grid-template-columns:72px 128px 1fr!important}
+  .v30-dish-cell{padding:6px 7px}
+}
+
+@media(max-width:760px){.protein-browser{grid-template-columns:1fr}.meat-sidebar{min-height:auto}.meat-option-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}.dish-panel{min-height:220px}.dish-add-row{flex-direction:column;align-items:stretch}}
+@media(max-width:460px){.meat-option-list{grid-template-columns:1fr}.dish-row{grid-template-columns:minmax(0,1fr) auto auto auto;}}
+
+
+
 /* ===== Firebase sync/login additions ===== */
 .firebase-auth-gate{
-  position:fixed;inset:0;z-index:9999;
-  display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(180deg,rgba(246,250,247,.96),rgba(255,255,255,.98));
-  padding:24px;
+  position:fixed;inset:0;z-index:999;background:linear-gradient(180deg,var(--bg),#fff);
+  display:flex;align-items:center;justify-content:center;padding:20px
 }
+.firebase-auth-gate.hidden{display:none}
 .firebase-auth-card{
-  width:min(420px,100%);background:#fff;border:1px solid var(--bd);border-radius:22px;
-  box-shadow:0 18px 60px rgba(31,45,36,.12);padding:24px;
+  width:min(420px,92vw);background:var(--sf);border:1px solid var(--bd);border-radius:22px;
+  box-shadow:0 18px 50px rgba(31,45,36,.14);padding:26px
 }
 .firebase-auth-card h2{font-size:20px;margin-bottom:8px;color:var(--tx)}
 .firebase-auth-card p{font-size:13px;color:var(--tx2);line-height:1.6;margin-bottom:16px}
@@ -776,32 +1173,32 @@ body{
 .firebase-auth-error{display:none;margin-top:12px;font-size:12px;line-height:1.5;color:var(--rd);background:var(--rd-bg);border:1px solid var(--rd-b);border-radius:12px;padding:10px}
 .firebase-auth-note{font-size:12px;color:var(--tx3);margin-top:12px;line-height:1.5}
 .sync-chip{
-  font-size:11px;background:rgba(255,255,255,.22);color:#fff;
-  border:1px solid rgba(255,255,255,.36);border-radius:999px;
-  padding:4px 10px;backdrop-filter:blur(4px);white-space:nowrap
+  font-size:11px;background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.36);
+  border-radius:999px;padding:4px 10px;white-space:nowrap;backdrop-filter:blur(4px)
 }
 .sync-chip.warn{background:rgba(168,87,99,.18);border-color:rgba(255,255,255,.45)}
 .sync-logout{
-  border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.18);color:#fff;
-  border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:inherit
+  font-size:11px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28);
+  border-radius:999px;padding:4px 9px;cursor:pointer;font-family:inherit
 }
 .sync-logout:hover{background:rgba(255,255,255,.28)}
-@media(max-width:560px){.sync-chip{display:none}.sync-logout{display:none}.firebase-auth-card{padding:20px;border-radius:18px}}
+@media(max-width:640px){.sync-chip{display:none}.sync-logout{display:none}.firebase-auth-card{padding:20px;border-radius:18px}}
 
 </style>
 </head>
 <body data-theme="lib">
+
 <div class="firebase-auth-gate" id="firebase-auth-gate">
   <form class="firebase-auth-card" onsubmit="firebaseLogin(event)">
-    <h2>家庭成员登录</h2>
-    <p>登录后，你和家人会读取同一份云端数据。一个人修改后，其他人重新打开或在线时会看到最新结果。</p>
+    <h2>家庭同步登录</h2>
+    <p>登录后，食谱库、本周食谱、购物清单和设置会保存到 Firebase。家人重新打开网页时会看到最新版本。</p>
     <label for="firebase-email">邮箱</label>
     <input id="firebase-email" type="email" autocomplete="email" placeholder="family@example.com" required>
     <label for="firebase-password">密码</label>
     <input id="firebase-password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
     <button class="btn btn-p" type="submit" id="firebase-login-btn">登录并同步</button>
     <div class="firebase-auth-error" id="firebase-auth-error"></div>
-    <div class="firebase-auth-note">如果这里提示 Firebase config 未设置，请先把 Firebase 控制台里的完整 config 粘贴到代码顶部。</div>
+    <div class="firebase-auth-note">首次使用请先在 Firebase Authentication 里为家庭成员创建邮箱/密码账号。</div>
   </form>
 </div>
 
@@ -810,9 +1207,14 @@ body{
     <h1 id="app-title">🍽️ 家庭食谱规划</h1>
     <button class="hdr-edit" title="编辑网页名称" onclick="renameAppTitle()">✎</button>
   </div>
-  <span class="hdr-tag">体验版</span>
-  <span class="sync-chip warn" id="sync-status">未登录</span>
-  <button class="sync-logout" id="sync-logout" onclick="firebaseLogout()" style="display:none">退出</button>
+  <div class="hdr-actions">
+    <span class="sync-chip warn" id="sync-status">未登录</span>
+    <button class="sync-logout" id="sync-logout" onclick="firebaseLogout()" style="display:none">退出</button>
+    <button class="hdr-btn" title="导出数据" onclick="exportData()">导出</button>
+    <button class="hdr-btn" title="导入数据" onclick="triggerImportData()">导入</button>
+    <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+    <button class="hdr-btn hdr-help" title="查看使用说明" onclick="openHelp()">帮助 ℹ</button>
+  </div>
 </div>
 <div class="tabs" id="tabs"></div>
 <div class="content" id="content">
@@ -844,9 +1246,12 @@ body{
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-
 <script>
-/* ===== Firebase config: replace this block with the exact config from Firebase Console ===== */
+
+// ═══════════════════════════════════════════════════════
+// Firebase shared sync layer — merged into v39
+// Fill apiKey and appId from Firebase Console → Project settings → Your apps → Config.
+// ═══════════════════════════════════════════════════════
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDOfWVMGb4t6gnze827RxvH2vlRLfDeld0",
   authDomain: "housework-4f375.firebaseapp.com",
@@ -856,7 +1261,576 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "6638511619",
   appId: "1:6638511619:web:12796c79ec98454909d036"
 };
+const FIREBASE_STATE_PATH='houseworkSharedState';
+let firebaseApp=null,firebaseAuth=null,firebaseDb=null,firebaseRef=null,firebaseUser=null;
+let firebaseReady=false,firebaseSubscribed=false,isApplyingRemote=false,hasReceivedRemote=false;
+let firebaseSaveTimer=null,lastSavedJson='';
 
+function firebaseConfigIsComplete(){
+  return FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes('PASTE_') && FIREBASE_CONFIG.appId && !FIREBASE_CONFIG.appId.includes('PASTE_') && FIREBASE_CONFIG.databaseURL;
+}
+function setSyncStatus(text,warn=false){
+  const el=document.getElementById('sync-status');
+  if(!el)return;
+  el.textContent=text;
+  el.classList.toggle('warn',!!warn);
+}
+function showAuthGate(show){
+  const el=document.getElementById('firebase-auth-gate');
+  if(el)el.classList.toggle('hidden',!show);
+}
+function setAuthError(msg){
+  const el=document.getElementById('firebase-auth-error');
+  if(!el)return;
+  if(msg){el.style.display='block';el.textContent=msg;}else{el.style.display='none';el.textContent='';}
+}
+function buildAppStatePayload(){
+  return {lib,planByWeek,plan,shopDone,people,buyDays,selCat,selMeal,selNut};
+}
+function buildUiPrefsPayload(){
+  return {panelOrder,panelNames,weekAnchor,appTitle,ownerByWeek};
+}
+function makeSharedPayload(reason='edit'){
+  return {
+    __format:'meal-planner-shared-state',
+    __version:'v39-firebase',
+    updatedAt:new Date().toISOString(),
+    updatedBy:firebaseUser?.email||'',
+    reason,
+    appState:buildAppStatePayload(),
+    meatKinds:(typeof MEAT_KINDS!=='undefined'&&Array.isArray(MEAT_KINDS))?MEAT_KINDS:null,
+    uiPrefs:buildUiPrefsPayload()
+  };
+}
+function persistPayloadToLocal(payload){
+  try{
+    if(payload?.appState)localStorage.setItem(STATE_KEY, JSON.stringify(payload.appState));
+    if(payload?.meatKinds)localStorage.setItem('mealPlannerMeatKindsV1', JSON.stringify(payload.meatKinds));
+    if(payload?.uiPrefs)localStorage.setItem('mealPlannerUiPrefsV3', JSON.stringify(payload.uiPrefs));
+  }catch(e){console.warn('Local backup failed',e);}
+}
+function applySharedPayload(payload){
+  if(!payload||typeof payload!=='object')return;
+  isApplyingRemote=true;
+  try{
+    const app=payload.appState||payload;
+    if(app&&typeof app==='object'){
+      if(Array.isArray(app.lib)&&app.lib.length)lib=normalizeLoadedLib(app.lib).map(capCategoryDishes);
+      if(app.planByWeek&&typeof app.planByWeek==='object')planByWeek=app.planByWeek;
+      if(app.plan&&weekAnchor&&!planByWeek[weekAnchor])planByWeek[weekAnchor]=app.plan;
+      plan=weekAnchor?(planByWeek[weekAnchor]||app.plan||null):(app.plan||null);
+      if(app.shopDone&&typeof app.shopDone==='object')shopDone=app.shopDone;
+      if([2,3].includes(Number(app.people)))people=Number(app.people);
+      if(Array.isArray(app.buyDays)&&app.buyDays.length)buyDays=app.buyDays.map(Number).filter(n=>n>=0&&n<=6);
+      if(!buyDays.length)buyDays=[0,2,5];
+      if(Number.isInteger(app.selCat))selCat=Math.max(0,Math.min(app.selCat,lib.length-1));
+      if(app.selMeal&&['breakfast','nonbreakfast','lunch','dinner'].includes(app.selMeal))selMeal=(app.selMeal==='breakfast'?'breakfast':'nonbreakfast');
+      if(app.selNut&&NUT.includes(app.selNut))selNut=app.selNut;
+      if(typeof migrateDishNutsForV36==='function')migrateDishNutsForV36();
+      selCat=getCatIndexForSelection();
+    }
+    if(Array.isArray(payload.meatKinds)&&payload.meatKinds.length){MEAT_KINDS=payload.meatKinds;}
+    const ui=payload.uiPrefs;
+    if(ui&&typeof ui==='object'){
+      if(Array.isArray(ui.panelOrder)){
+        const filtered=ui.panelOrder.filter(id=>DEFAULT_PANEL_NAMES[id]);
+        if(filtered.length===3)panelOrder=filtered;
+      }
+      if(ui.panelNames&&typeof ui.panelNames==='object')panelNames={...panelNames,...ui.panelNames};
+      if(ui.weekAnchor)weekAnchor=ui.weekAnchor;
+      if(ui.appTitle)appTitle=ui.appTitle;
+      if(ui.ownerByWeek&&typeof ui.ownerByWeek==='object')ownerByWeek=ui.ownerByWeek;
+      getWeekOwners();
+    }
+    persistPayloadToLocal(payload);
+    renderTabs();applyAppTitle();render();
+  }finally{isApplyingRemote=false;}
+}
+function scheduleSharedSave(reason='edit'){
+  if(isApplyingRemote||!firebaseReady||!firebaseUser||!firebaseRef)return;
+  clearTimeout(firebaseSaveTimer);
+  setSyncStatus('保存中...');
+  firebaseSaveTimer=setTimeout(()=>saveSharedStateNow(reason),600);
+}
+async function saveSharedStateNow(reason='edit'){
+  if(isApplyingRemote||!firebaseReady||!firebaseUser||!firebaseRef)return;
+  const payload=makeSharedPayload(reason);
+  const json=JSON.stringify(payload);
+  if(json===lastSavedJson){setSyncStatus('已同步');return;}
+  try{
+    payload.serverUpdatedAt=firebase.database.ServerValue.TIMESTAMP;
+    await firebaseRef.set(payload);
+    lastSavedJson=json;
+    setSyncStatus('已同步');
+  }catch(err){
+    console.error(err);
+    setSyncStatus('同步失败',true);
+  }
+}
+async function uploadLocalStateAsFirstCloudVersion(){
+  if(!firebaseReady||!firebaseRef)return;
+  try{
+    setSyncStatus('初始化云端...');
+    await firebaseRef.set({...makeSharedPayload('initial-local-upload'),serverUpdatedAt:firebase.database.ServerValue.TIMESTAMP});
+    setSyncStatus('已同步');
+  }catch(err){console.error(err);setSyncStatus('初始化失败',true);}
+}
+function subscribeSharedState(){
+  if(firebaseSubscribed||!firebaseRef)return;
+  firebaseSubscribed=true;
+  setSyncStatus('读取云端...');
+  firebaseRef.on('value',snap=>{
+    const data=snap.val();
+    if(!data){
+      if(!hasReceivedRemote)uploadLocalStateAsFirstCloudVersion();
+      hasReceivedRemote=true;
+      return;
+    }
+    hasReceivedRemote=true;
+    lastSavedJson=JSON.stringify({...data,serverUpdatedAt:undefined});
+    applySharedPayload(data);
+    setSyncStatus('已同步');
+  },err=>{console.error(err);setSyncStatus('读取失败',true);});
+}
+function initFirebaseSync(){
+  if(!firebaseConfigIsComplete()){
+    setSyncStatus('Config 未设置',true);
+    showAuthGate(true);
+    setAuthError('Firebase config 还没有完整填写。请把 Firebase 控制台里的完整 config 粘贴到 FIREBASE_CONFIG。');
+    return;
+  }
+  try{
+    firebaseApp=firebase.initializeApp(FIREBASE_CONFIG);
+    firebaseAuth=firebase.auth();
+    firebaseDb=firebase.database();
+    firebaseRef=firebaseDb.ref(FIREBASE_STATE_PATH);
+    firebaseAuth.onAuthStateChanged(user=>{
+      firebaseUser=user;
+      const out=document.getElementById('sync-logout');
+      if(user){
+        firebaseReady=true;
+        showAuthGate(false);
+        if(out)out.style.display='inline-block';
+        setSyncStatus('已登录');
+        subscribeSharedState();
+      }else{
+        firebaseReady=false;
+        showAuthGate(true);
+        if(out)out.style.display='none';
+        setSyncStatus('未登录',true);
+      }
+    });
+  }catch(err){
+    console.error(err);setSyncStatus('Firebase 错误',true);setAuthError(err.message);showAuthGate(true);
+  }
+}
+function firebaseLogin(event){
+  event.preventDefault();
+  setAuthError('');
+  if(!firebaseConfigIsComplete()){setAuthError('Firebase config 未填写完整。');return;}
+  const email=(document.getElementById('firebase-email')?.value||'').trim();
+  const password=document.getElementById('firebase-password')?.value||'';
+  const btn=document.getElementById('firebase-login-btn');
+  if(btn)btn.disabled=true;
+  firebase.auth().signInWithEmailAndPassword(email,password).catch(err=>{
+    setAuthError(err.message||'登录失败');
+  }).finally(()=>{if(btn)btn.disabled=false;});
+}
+function firebaseLogout(){
+  if(firebaseAuth)firebaseAuth.signOut();
+}
+async function uploadBackupPayloadToFirebase(payload){
+  if(!firebaseReady||!firebaseUser||!firebaseRef)return false;
+  const shared={
+    __format:'meal-planner-shared-state',
+    __version:'v39-firebase-import',
+    updatedAt:new Date().toISOString(),
+    updatedBy:firebaseUser.email||'',
+    reason:'backup-import',
+    appState:payload.appState||null,
+    meatKinds:payload.meatKinds||null,
+    uiPrefs:payload.uiPrefs||null,
+    serverUpdatedAt:firebase.database.ServerValue.TIMESTAMP
+  };
+  await firebaseRef.set(shared);
+  return true;
+}
+
+const HELP_HTML_V39 = `<h1 class="help-h1">家庭食谱规划工具 · 使用说明书</h1>
+<p class="help-p">版本：v39（2026 年 4 月）</p>
+<hr class="help-hr">
+<h2 class="help-h2">一、这个工具是做什么的</h2>
+<p class="help-p">一个单文件的网页应用（一个 HTML 文件，双击就能用），帮助 2–3 人家庭规划一周的饮食。核心功能：</p>
+<ol class="help-ol">
+<li><strong>食谱库</strong>：维护你家常吃的菜的名字、图片、食材、烹饪步骤</li>
+<li><strong>本周食谱</strong>：一键生成 7 天 3 顿的食谱安排，也能手动调整</li>
+<li><strong>购物清单</strong>：根据生成的食谱自动汇总要买的食材，按买菜日分组</li>
+</ol>
+<p class="help-p">登录后，所有数据会同步保存到 Firebase 云端；localStorage 只作为本机备用缓存。</p>
+<hr class="help-hr">
+<h2 class="help-h2">二、三个页面分别做什么</h2>
+<h3 class="help-h3">1. 食谱库（竹露青提 · 绿色）</h3>
+<p class="help-p">这是维护你的"菜单目录"。分成两个大库：</p>
+<ul class="help-ul">
+<li><strong>早餐</strong>：早餐吃的项目（白粥、豆浆、鸡蛋、水果等）</li>
+<li><strong>非早餐</strong>：午餐和晚餐吃的菜</li>
+</ul>
+<p class="help-p">每个库内部按营养分成 3 行：<strong>蛋白质 / 果蔬 / 碳水</strong></p>
+<h4 class="help-h4">早餐库的结构</h4>
+<p class="help-p">3 行扁平列表，每行是一类营养对应的早餐项目。</p>
+<ul class="help-ul">
+<li>比如"牛奶"算蛋白质，"豆浆"也算蛋白质</li>
+<li>早餐可以一项菜同时是多个营养类型（比如燕麦奶既是碳水又是蛋白质）</li>
+<li>早餐项目<strong>不带午/晚标签</strong></li>
+</ul>
+<h4 class="help-h4">非早餐库的结构</h4>
+<p class="help-p">3 行，每行分 3 列：</p>
+<table class="help-tbl">
+<thead><tr><th>第 1 列</th><th>第 2 列</th><th>第 3 列</th></tr></thead>
+<tbody>
+<tr><td>营养类别标识</td><td>筛选入口</td><td>菜品列表</td></tr>
+</tbody></table>
+<ul class="help-ul">
+<li><strong>蛋白质行</strong>：第 2 列是"全部 + 各个肉类"（牛/猪/鸡/鸭/鹅/鸽/鱼虾海鲜/蛋豆腐...）。点"全部"看所有蛋白质菜品；点某个肉类只看该肉类。</li>
+<li><strong>果蔬行</strong>：第 2 列只有一个"全部"静态标签，不再有筛选入口</li>
+<li><strong>碳水行</strong>：同果蔬行</li>
+</ul>
+<h4 class="help-h4">餐次标签（通/午/晚）</h4>
+<p class="help-p">非早餐菜品都会带一个小标签：</p>
+<ul class="help-ul">
+<li><strong>通</strong>（通用）：午餐和晚餐都可以用</li>
+<li><strong>午</strong>（仅午餐）：只会在午餐出现</li>
+<li><strong>晚</strong>（仅晚餐）：只会在晚餐出现</li>
+</ul>
+<p class="help-p">这个标签<strong>只影响本周食谱生成</strong>，不影响食谱库的分类。</p>
+<hr class="help-hr">
+<h3 class="help-h3">2. 本周食谱（紫薯奶方 · 紫色）</h3>
+<p class="help-p">点"生成本周食谱"按钮，系统会按下面的规则自动填 7 天的 3 顿。</p>
+<h4 class="help-h4">生成规则（严格保证）</h4>
+<p class="help-p"><strong>人数规则</strong></p>
+<ul class="help-ul">
+<li><strong>2 人</strong>：早餐 / 午餐 / 晚餐 各 <strong>1 蛋白质 + 1 果蔬 + 1 碳水</strong></li>
+<li><strong>3 人</strong>：早餐 <strong>1+1+1</strong>；午餐 <strong>2+1+1</strong>；晚餐 <strong>2+1+1</strong></li>
+</ul>
+<p class="help-p"><strong>餐次标签硬约束</strong></p>
+<ul class="help-ul">
+<li>"仅午餐"的菜绝对不会出现在晚餐</li>
+<li>"仅晚餐"的菜绝对不会出现在午餐</li>
+<li>"通用"的菜午晚都能选</li>
+</ul>
+<p class="help-p"><strong>蛋白质多样化</strong>（3 人模式午晚餐 2 份时）</p>
+<ul class="help-ul">
+<li>系统会<strong>优先</strong>让一餐里的两道菜不同肉类（比如不同时两道牛肉）</li>
+<li>同一天午餐 + 晚餐的菜名<strong>优先</strong>不重复</li>
+<li>整周优先挑本周用得少的肉类</li>
+<li>如果食谱库菜品太少导致满足不了以上偏好，系统会逐步放宽软约束，但<strong>数量（2 或 1）是硬指标一定满足</strong></li>
+</ul>
+<p class="help-p"><strong>本周避免重复</strong></p>
+<ul class="help-ul">
+<li>每类菜在一周内优先挑不同的，减少单调</li>
+<li>如果某类菜太少不够一周用，会允许重复</li>
+</ul>
+<h4 class="help-h4">手动编辑</h4>
+<p class="help-p">每个格子（某一天、某一餐、某一类营养）都有两个按钮：</p>
+<ul class="help-ul">
+<li><strong>＋ 从食谱库选择</strong>：弹出选择面板，可以按子分类筛选、关键字搜索</li>
+<li><strong>✎ 手动添加新菜名</strong>：直接输入菜名，<strong>只显示在当前本周食谱里</strong>，不会进入食谱库</li>
+</ul>
+<blockquote class="help-quote"><strong>重要</strong>：手动添加的菜<strong>只是一次性备注</strong>，不保存到食谱库。下周重新生成不会出现这个菜。如果你确实想让某道菜进入食谱库，请到食谱库点击 ＋ 来正式添加。</blockquote>
+<h4 class="help-h4">买菜日</h4>
+<p class="help-p">可设置一周里哪几天去买菜（默认是周一/周三/周六）。</p>
+<p class="help-p">这个设置只影响购物清单的分组方式，不影响食谱生成。</p>
+<hr class="help-hr">
+<h3 class="help-h3">3. 购物清单（春莓序曲 · 粉色）</h3>
+<p class="help-p">根据本周食谱自动生成：</p>
+<ul class="help-ul">
+<li>按"买菜日"分组</li>
+<li>显示每个食材的名字和预估用量</li>
+<li>每项可以勾选"已买"，视觉上划掉</li>
+</ul>
+<p class="help-p">购物清单不手动编辑，它是食谱的镜像——要改内容请回到本周食谱或食谱库。</p>
+<hr class="help-hr">
+<h2 class="help-h2">三、如何维护食谱库</h2>
+<h3 class="help-h3">添加新菜</h3>
+<ol class="help-ol">
+<li>打开"食谱库"页</li>
+<li>切换到"早餐"或"非早餐"大分类</li>
+<li>在目标营养行（蛋白质/果蔬/碳水）点击 <strong>＋</strong> 按钮</li>
+<li>弹窗里填：</li>
+</ol>
+<p class="help-p">   - <strong>菜品名称</strong>（必填）</p>
+<p class="help-p">   - <strong>餐次标签</strong>（非早餐才有）：通用 / 仅午餐 / 仅晚餐</p>
+<p class="help-p">   - <strong>肉类子分类</strong>（非早餐蛋白质才有）：牛/猪/鸡等，或新增</p>
+<p class="help-p">   - <strong>菜品图片</strong>（可选）</p>
+<p class="help-p">   - <strong>烹饪步骤</strong>（可选）</p>
+<ol class="help-ol">
+<li>点击"保存"</li>
+</ol>
+<h3 class="help-h3">编辑已有菜</h3>
+<p class="help-p">点击任意菜品的名字 → 弹出同款编辑面板 → 修改后点"保存"</p>
+<h3 class="help-h3">删除菜</h3>
+<ul class="help-ul">
+<li>每个菜品标签最右边有 <strong>✕</strong>，直接点可删除（会弹确认）</li>
+<li>编辑面板左下角也有"删除"按钮</li>
+</ul>
+<h3 class="help-h3">同名菜处理规则</h3>
+<ul class="help-ul">
+<li><strong>跨库允许同名</strong>：早餐的"牛奶"和非早餐的"牛奶"可以并存</li>
+<li><strong>同库内跨类别允许同名</strong>：非早餐蛋白质的"胡萝卜炒瘦肉"和非早餐果蔬的"胡萝卜炒瘦肉"可以并存，但是需要你分别在两个类别里各自 ＋ 一次</li>
+<li><strong>同库同类别禁止同名</strong>：非早餐蛋白质里不能有两个"姜葱炒牛肉"</li>
+</ul>
+<h3 class="help-h3">肉类子分类管理</h3>
+<p class="help-p">非早餐蛋白质的第 2 列，除了默认的牛/猪/鸡/鸭/鹅/鸽/鱼虾海鲜/蛋豆腐，底部还有 <strong>＋ 肉类</strong> 可以自定义新肉类。每个肉类右上角有 ✕ 可以删除该分类（菜品也一起删除）。</p>
+<hr class="help-hr">
+<h2 class="help-h2">四、手机端界面说明</h2>
+<p class="help-p">工具做了响应式适配。手机端关键差异：</p>
+<h3 class="help-h3">顶部导航</h3>
+<ul class="help-ul">
+<li>三个页签（食谱库/本周食谱/购物清单）变成小号横条</li>
+<li>面板名称右侧有小齿轮可以改名</li>
+</ul>
+<h3 class="help-h3">食谱库</h3>
+<ul class="help-ul">
+<li>3 列表格在手机上会<strong>收窄列宽</strong>：</li>
+</ul>
+<p class="help-p">  - 第 1 列（营养标识）≈ 72–86px</p>
+<p class="help-p">  - 第 2 列（子分类）≈ 128–148px</p>
+<p class="help-p">  - 第 3 列（菜品）自动填满</p>
+<ul class="help-ul">
+<li>菜品标签自动换行</li>
+<li>肉类列表会滚动</li>
+<li><strong>弹窗</strong>变成 96% 高度的底部抽屉，标题在顶部</li>
+</ul>
+<h3 class="help-h3">本周食谱</h3>
+<ul class="help-ul">
+<li>按日期纵向堆叠，一天占一大块</li>
+<li>每个格子里的 + 和 ✎ 按钮在右侧</li>
+</ul>
+<h3 class="help-h3">购物清单</h3>
+<ul class="help-ul">
+<li>按买菜日分组</li>
+<li>每项可以点击勾选，已买的划掉</li>
+</ul>
+<hr class="help-hr">
+<h2 class="help-h2">五、常见问题</h2>
+<p class="help-p"><strong>Q1：我添加的菜关了浏览器就消失了？</strong></p>
+<p class="help-p">A：登录后数据会保存在 Firebase 云端，同一个家庭账号体系下重新打开会读取最新共享数据。localStorage 仅作为本机备用缓存。</p>
+<p class="help-p"><strong>Q2：换电脑/换浏览器数据丢了怎么办？</strong></p>
+<p class="help-p">A：新版已接入 Firebase，同步成功后不同设备会读取同一份云端数据。</p>
+<p class="help-p"><strong>Q3：生成食谱怎么总是不一样？</strong></p>
+<p class="help-p">A：有随机性，每次生成都是新的组合。如果想固定某些菜，手动编辑本周食谱即可。</p>
+<p class="help-p"><strong>Q4：我改了菜的餐次标签，但本周食谱里那道菜还在原来的位置？</strong></p>
+<p class="help-p">A：餐次标签只影响<strong>新的生成</strong>，不会自动刷新已生成的本周食谱。重新生成一次即可。</p>
+<p class="help-p"><strong>Q5：某道菜我在"仅午餐"但它出现在晚餐？</strong></p>
+<p class="help-p">A：如果是 v37 或更早版本，可能是 DEFAULT 数据污染。v38 已修复。如果仍有此问题，请先删除该菜再重新添加。</p>
+<p class="help-p"><strong>Q6：想把早餐的菜也放进午晚餐？</strong></p>
+<p class="help-p">A：早餐库和非早餐库是独立的。如果想让"鸡蛋"也能当晚餐菜，请到非早餐库里 ＋ 再添加一次"鸡蛋"（标为蛋豆腐肉类）。</p>
+<p class="help-p"><strong>Q7：手动添加到本周食谱的菜会一直保存吗？</strong></p>
+<p class="help-p">A：<strong>不会</strong>。从 v38 开始，手动添加的菜只存在当前本周食谱里。如果要保存到食谱库，请到食谱库单独添加。</p>
+<hr class="help-hr">
+<h2 class="help-h2">六、技术细节（给想改代码的人）</h2>
+<h3 class="help-h3">数据结构</h3>
+<pre class="help-code">mealPlannerAppStateV9 (localStorage key)
+├── lib            食谱库（二维：分类 → 菜品）
+├── planByWeek     按周存档的本周食谱
+├── plan           当前周的食谱
+├── shopDone       购物清单勾选状态
+├── people         2 或 3
+├── buyDays        买菜日数组如 [0,2,5]
+├── selCat         当前选中的分类索引
+├── selMeal        当前 tab（breakfast/nonbreakfast）
+└── selNut         当前营养类别</pre>
+<p class="help-p">每条菜品的字段：</p>
+<pre class="help-code">{
+  name:        '姜葱炒牛肉',
+  image:       null 或 base64 data URI,
+  ingredients: [{name, amount}, ...],
+  steps:       ['步骤1', '步骤2', ...],
+  nuts:        ['protein']  // 非早餐只能有 1 个；早餐允许多个
+  mealTag:     'any' | 'lunch' | 'dinner'  // 早餐固定 'any'
+  isBreakfast: true / false
+  bkKind:      'drink'|'egg'|'main'|'other'  // 仅早餐用
+  meatKind:    '牛'|'猪'|...|null  // 仅非早餐蛋白质
+}</pre>
+<h3 class="help-h3">12 条核心规则（代码顶部注释有）</h3>
+<p class="help-p"><strong>数据</strong></p>
+<ol class="help-ol">
+<li>Firebase 是共享事实源，localStorage 作为本机备份；DEFAULT 只在首次初始化</li>
+<li>每次 + 生成一条独立记录</li>
+<li>早餐/非早餐跨库允许同名</li>
+<li>非早餐同库跨营养类别允许同名</li>
+<li>删除只删一条，不级联</li>
+</ol>
+<p class="help-p"><strong>UI</strong></p>
+<ol class="help-ol">
+<li>早餐：3 行扁平列表、多选营养、无餐次标签</li>
+<li>非早餐蛋白质：全部 + 肉类分类</li>
+<li>非早餐果蔬/碳水：只显示"全部"</li>
+<li>非早餐 + 菜的弹窗不显示营养多选</li>
+<li>早餐弹窗保留营养多选</li>
+</ol>
+<p class="help-p"><strong>生成</strong></p>
+<ol class="help-ol">
+<li>严格 mealTag：仅午/仅晚不越界</li>
+<li>2 人 1/1/1；3 人早 1/1/1、午晚 2/1/1</li>
+</ol>
+<h3 class="help-h3">关键函数</h3>
+<ul class="help-ul">
+<li><code>buildLocalPlan()</code> - 生成 7 天食谱主入口</li>
+<li><code>pickProteins(meal, count, blockSet)</code> - 挑蛋白质（四轮放宽算法）</li>
+<li><code>dishesForMealAndNut(meal, nut)</code> - 按餐和营养过滤菜品</li>
+<li><code>proteinDishesByMeat(meal)</code> - 按肉类分组</li>
+<li><code>renderFoodPicker()</code> / <code>renderFoodPickerList()</code> - 食谱选择面板（v38 拆成两层防止焦点丢失）</li>
+<li><code>openCreateDishModal(ctx, targetNut, targetMeat)</code> - 新增菜品弹窗</li>
+<li><code>openEditDishModal(ci, di)</code> - 编辑菜品弹窗</li>
+<li><code>migrateToMealCategories(rawCats)</code> - 数据迁移（v37 起不再注入 DEFAULT）</li>
+</ul>
+<h3 class="help-h3">常见改动建议</h3>
+<ul class="help-ul">
+<li>想加新的"人数"（比如 4 人）：改 <code>counts</code> 对象</li>
+<li>想改肉类默认清单：改 <code>MEAT_KINDS</code> 初始值 / 用户可在 UI 加</li>
+<li>想改主题色：改 CSS 顶部 <code>--p1</code>、<code>--p2</code> 等变量</li>
+<li>想改生成算法的多样性：改 <code>pickProteins</code> 里的四轮顺序或 <code>weeklyMeatUsed</code> 权重</li>
+</ul>
+<hr class="help-hr">
+<p class="help-p">版本历史（重要节点）：</p>
+<ul class="help-ul">
+<li>v33：生成逻辑四轮兜底，保证数量达标</li>
+<li>v35：非早餐蛋白质弹窗去掉营养多选</li>
+<li>v36：非早餐果蔬/碳水弹窗也去掉营养多选 + 宽度调整</li>
+<li>v37：DEFAULT 不再自动注入、果蔬/碳水去掉通用/仅午/仅晚筛选、蛋白质加"全部"</li>
+<li>v38：修手动添加污染 lib 的 bug、修搜索框无法输入的 bug</li>
+<li>v39：顶部加导出/导入按钮（跨设备备份/恢复）、加帮助按钮内嵌使用说明</li>
+</ul>`;
+
+// ═══════════════════════════════════════════════════════
+// v39: Help modal + Export/Import data
+// ═══════════════════════════════════════════════════════
+function openHelp(){
+  const body = document.getElementById('help-modal-body');
+  if(body) body.innerHTML = HELP_HTML_V39;
+  const modal = document.getElementById('help-modal');
+  if(modal){
+    modal.classList.add('open');
+    // Scroll to top each time
+    if(body) body.scrollTop = 0;
+  }
+}
+function closeHelp(){
+  const modal = document.getElementById('help-modal');
+  if(modal) modal.classList.remove('open');
+}
+
+// ─── Export / Import ───
+function exportData(){
+  try{
+    const payload = {
+      __format: 'meal-planner-backup',
+      __version: 'v39',
+      __exportedAt: new Date().toISOString(),
+      appState: JSON.parse(localStorage.getItem('mealPlannerAppStateV9')||'null'),
+      meatKinds: JSON.parse(localStorage.getItem('mealPlannerMeatKindsV1')||'null'),
+      uiPrefs: JSON.parse(localStorage.getItem('mealPlannerUiPrefsV3')||'null')
+    };
+    const json = JSON.stringify(payload, null, 2);
+    const blob = new Blob([json], {type:'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+    a.href = url;
+    a.download = `meal-planner-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 100);
+  }catch(e){
+    alert('导出失败：'+e.message);
+  }
+}
+
+function triggerImportData(){
+  const inp = document.getElementById('import-file');
+  if(inp){ inp.value=''; inp.click(); }
+}
+
+function importData(evt){
+  const file = evt?.target?.files?.[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const text = e.target.result;
+      const payload = JSON.parse(text);
+      if(payload && payload.__format !== 'meal-planner-backup'){
+        if(!confirm('这个文件看起来不是本工具导出的备份。仍然尝试导入？')) return;
+      }
+      const proceed = confirm('导入将覆盖当前所有数据（食谱库、本周食谱、购物清单、偏好设置）。\n\n建议先点击"导出"备份当前数据。\n\n确定要继续导入吗？');
+      if(!proceed) return;
+      if(payload.appState){
+        localStorage.setItem('mealPlannerAppStateV9', JSON.stringify(payload.appState));
+      }
+      if(payload.meatKinds){
+        localStorage.setItem('mealPlannerMeatKindsV1', JSON.stringify(payload.meatKinds));
+      }
+      if(payload.uiPrefs){
+        localStorage.setItem('mealPlannerUiPrefsV3', JSON.stringify(payload.uiPrefs));
+      }
+      if(firebaseReady && firebaseUser && firebaseRef){
+        uploadBackupPayloadToFirebase(payload).then(()=>{
+          alert('导入成功！数据已上传到云端，页面将刷新以应用新数据。');
+          location.reload();
+        }).catch(err=>{
+          alert('本地导入成功，但上传云端失败：'+err.message+'\n页面将刷新；请重新登录后再试。');
+          location.reload();
+        });
+      }else{
+        alert('导入成功！目前未登录 Firebase，只写入本机。登录后如云端为空会自动上传；否则请重新导入。页面将刷新。');
+        location.reload();
+      }
+    }catch(err){
+      alert('导入失败：JSON 格式错误。\n\n'+err.message);
+    }
+  };
+  reader.onerror = function(){
+    alert('读取文件失败');
+  };
+  reader.readAsText(file,'utf-8');
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   食谱库 & 生成逻辑规则 (v37 — 写死，不要再改)
+   ═══════════════════════════════════════════════════════════════
+   【数据】
+   1) Firebase 是多人共享事实来源；localStorage 只作为本机备份。首次使用
+      （云端和本机都没有数据）才以 DEFAULT 初始化。此后任何加载/迁移路径都不得
+      把 DEFAULT 的菜品补回 lib。
+   2) 每次"+"添加生成一条记录。归属：早餐 / 非早餐 (二选一)
+      + 蛋白 / 果蔬 / 碳水 (非早餐为三选一；早餐可多选)。
+   3) 同名菜允许跨库（早餐 & 非早餐）各存一条。
+   4) 非早餐同名菜：跨营养类别也是独立记录（蛋白质的「胡萝卜炒瘦肉」
+      和果蔬的「胡萝卜炒瘦肉」是两条独立记录）。
+   5) 删除 = 只删那一条，不级联。
+
+   【UI】
+   6) 早餐：3 行（蛋白/果蔬/碳水），每行扁平列表。可多选营养类型。
+      无餐次标签。
+   7) 非早餐-蛋白质：中间栏顶部是「全部」，下面是各肉类。菜品带
+      餐次标签（通/午/晚）。
+   8) 非早餐-果蔬 / 碳水：中间栏只有一个静态「全部」标签（无筛选）。
+      菜品仍然带餐次标签，但不在食谱库里用它分类展示。
+   9) 非早餐所有类别的「添加菜品」弹窗都不显示营养多选框（锁死为
+      用户点开时的那个类别）。早餐的添加弹窗保留多选。
+
+   【生成】
+   10) 严格遵守 mealTag: 仅午餐(lunch)的菜 **绝对不**出现在晚餐；
+       仅晚餐(dinner)的菜 **绝对不**出现在午餐；通用(any)两餐都可。
+   11) 人数: 2人 -> 早/午/晚 各 1P+1V+1C; 3人 -> 早 1P+1V+1C,
+       午/晚 各 2P+1V+1C。
+   12) 每天从筛选后的池子里随机挑选，本周尽量不重复。
+   ═══════════════════════════════════════════════════════════════ */
 const DEFAULT=[
   {name:'早餐-蛋白质',dishes:['水煮蛋','蒸水蛋','番茄炒蛋','牛奶','豆浆']},
   {name:'早餐-果蔬',  dishes:['凉拌黄瓜','番茄','苹果','香蕉','蓝莓']},
@@ -878,188 +1852,15 @@ const ML={breakfast:'早餐',lunch:'午餐',dinner:'晚餐'};
 const NUT=['protein','vegfruit','carb'];
 const NC={protein:'蛋白质',vegfruit:'果蔬',carb:'碳水'};
 
-function mkD(d){return typeof d==='string'?{name:d,image:null,ingredients:[],steps:[]}:{image:null,ingredients:[],steps:[],...d};}
+function mkD(d){
+  if(typeof d==='string'){
+    return{name:d,image:null,ingredients:[],steps:[],nuts:['protein'],mealTag:'any',isBreakfast:false,bkKind:'main',meatKind:null};
+  }
+  const out={image:null,ingredients:[],steps:[],nuts:['protein'],mealTag:'any',isBreakfast:false,bkKind:'main',meatKind:null,...d,nuts:Array.isArray(d.nuts)&&d.nuts.length?d.nuts:['protein']};
+  return out;
+}
 function mkC(c){return{name:c.name,mo:c.mo||false,dishes:c.dishes.map(mkD)};}
 function esc(s){return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
-
-
-/* ===== Firebase shared sync helpers ===== */
-const FIREBASE_STATE_PATH='houseworkSharedState';
-let firebaseApp=null,firebaseAuth=null,firebaseDb=null,firebaseRef=null,firebaseUser=null;
-let firebaseReady=false,firebaseSubscribed=false,isApplyingRemote=false,hasReceivedRemote=false;
-let firebaseSaveTimer=null,lastSavedJson='';
-
-function firebaseConfigIsComplete(){
-  return FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes('PASTE_') && FIREBASE_CONFIG.appId && !FIREBASE_CONFIG.appId.includes('PASTE_') && FIREBASE_CONFIG.databaseURL;
-}
-function setSyncStatus(text,type='warn'){
-  const el=document.getElementById('sync-status');
-  if(!el)return;
-  el.textContent=text;
-  el.classList.toggle('warn',type!=='ok');
-}
-function showAuthGate(show=true){
-  const el=document.getElementById('firebase-auth-gate');
-  if(el)el.style.display=show?'flex':'none';
-}
-function setAuthError(msg){
-  const el=document.getElementById('firebase-auth-error');
-  if(!el)return;
-  el.textContent=msg||'';
-  el.style.display=msg?'block':'none';
-}
-function getSharedState(){
-  if(weekAnchor){
-    if(plan)planByWeek[weekAnchor]=plan;
-    else delete planByWeek[weekAnchor];
-  }
-  lib=lib.map(capCategoryDishes);
-  return {
-    version:1,
-    appState:{
-      lib,planByWeek,plan,shopDone,people,buyDays,selCat,selMeal,selNut,
-      panelOrder,panelNames,weekAnchor,appTitle,ownerByWeek
-    },
-    updatedAt:new Date().toISOString(),
-    updatedBy:firebaseUser?.email||''
-  };
-}
-function writeLocalBackupsOnly(){
-  try{
-    localStorage.setItem(STATE_KEY, JSON.stringify({lib,planByWeek,plan,shopDone,people,buyDays,selCat,selMeal,selNut}));
-    localStorage.setItem('mealPlannerUiPrefsV3', JSON.stringify({panelOrder,panelNames,weekAnchor,appTitle,ownerByWeek}));
-  }catch(e){console.warn('本地备份失败',e);}
-}
-function applySharedState(remote){
-  const saved=remote?.appState||remote;
-  if(!saved||typeof saved!=='object')return;
-  isApplyingRemote=true;
-  try{
-    if(Array.isArray(saved.lib)&&saved.lib.length)lib=normalizeLoadedLib(saved.lib).map(capCategoryDishes);
-    if(saved.planByWeek&&typeof saved.planByWeek==='object')planByWeek=saved.planByWeek;
-    if(saved.shopDone&&typeof saved.shopDone==='object')shopDone=saved.shopDone;
-    if([2,3].includes(Number(saved.people)))people=Number(saved.people);else people=3;
-    if(Array.isArray(saved.buyDays)&&saved.buyDays.length)buyDays=saved.buyDays.map(Number).filter(n=>n>=0&&n<=6);
-    if(!buyDays.length)buyDays=[0,2,5];
-    if(Number.isInteger(saved.selCat))selCat=Math.max(0,Math.min(saved.selCat,lib.length-1));
-    if(saved.selMeal&&['breakfast','lunch','dinner'].includes(saved.selMeal))selMeal=saved.selMeal;
-    if(saved.selNut&&['protein','vegfruit','carb'].includes(saved.selNut))selNut=saved.selNut;
-    if(Array.isArray(saved.panelOrder)){
-      const filtered=saved.panelOrder.filter(id=>DEFAULT_PANEL_NAMES[id]);
-      if(filtered.length===3)panelOrder=filtered;
-    }
-    if(saved.panelNames&&typeof saved.panelNames==='object')panelNames={...DEFAULT_PANEL_NAMES,...saved.panelNames};
-    if(saved.weekAnchor)weekAnchor=saved.weekAnchor;
-    if(saved.appTitle)appTitle=saved.appTitle;
-    if(saved.ownerByWeek&&typeof saved.ownerByWeek==='object')ownerByWeek=saved.ownerByWeek;
-    if(saved.plan!==undefined)plan=saved.plan;
-    else plan=planByWeek[weekAnchor]||null;
-    if(!weekAnchor)weekAnchor=toDateInputValue(getMonday(new Date()));
-    getWeekOwners();
-    selCat=getCatIndexForSelection();
-    writeLocalBackupsOnly();
-    applyAppTitle();
-    renderTabs();
-    render();
-  }catch(e){console.warn('应用云端数据失败',e);}
-  finally{isApplyingRemote=false;}
-}
-function scheduleFirebaseSave(reason='edit'){
-  if(isApplyingRemote||!firebaseReady||!firebaseUser||!firebaseRef)return;
-  clearTimeout(firebaseSaveTimer);
-  setSyncStatus('保存中…','warn');
-  firebaseSaveTimer=setTimeout(()=>saveSharedStateNow(reason),600);
-}
-async function saveSharedStateNow(reason='edit'){
-  if(isApplyingRemote||!firebaseReady||!firebaseUser||!firebaseRef)return;
-  try{
-    const payload=getSharedState();
-    payload.reason=reason;
-    payload.serverUpdatedAt=firebase.database.ServerValue.TIMESTAMP;
-    const json=JSON.stringify(payload.appState);
-    if(json===lastSavedJson){setSyncStatus('已同步','ok');return;}
-    await firebaseRef.set(payload);
-    lastSavedJson=json;
-    setSyncStatus('已同步','ok');
-  }catch(e){
-    console.error('Firebase 保存失败',e);
-    setSyncStatus('同步失败','warn');
-  }
-}
-function subscribeFirebaseState(){
-  if(firebaseSubscribed||!firebaseRef)return;
-  firebaseSubscribed=true;
-  setSyncStatus('加载云端…','warn');
-  firebaseRef.on('value',snap=>{
-    const data=snap.val();
-    if(!data){
-      hasReceivedRemote=true;
-      saveSharedStateNow('initial-seed');
-      return;
-    }
-    hasReceivedRemote=true;
-    lastSavedJson=JSON.stringify((data.appState||data));
-    applySharedState(data);
-    setSyncStatus('已同步','ok');
-  },err=>{
-    console.error('Firebase 读取失败',err);
-    setSyncStatus('读取失败','warn');
-    setAuthError('无法读取云端数据：'+(err?.message||err));
-  });
-}
-function initFirebaseSync(){
-  if(!firebaseConfigIsComplete()){
-    showAuthGate(true);
-    setSyncStatus('配置缺失','warn');
-    setAuthError('Firebase config 还没有完整填写。请把 Firebase 控制台里的完整 config 粘贴到代码顶部 FIREBASE_CONFIG。');
-    return;
-  }
-  try{
-    firebaseApp=firebase.initializeApp(FIREBASE_CONFIG);
-    firebaseAuth=firebase.auth();
-    firebaseDb=firebase.database();
-    firebaseRef=firebaseDb.ref(FIREBASE_STATE_PATH);
-    firebaseAuth.onAuthStateChanged(user=>{
-      firebaseUser=user;
-      const out=document.getElementById('sync-logout');
-      if(user){
-        firebaseReady=true;
-        showAuthGate(false);
-        if(out)out.style.display='inline-block';
-        setSyncStatus('加载云端…','warn');
-        subscribeFirebaseState();
-      }else{
-        firebaseReady=false;
-        showAuthGate(true);
-        if(out)out.style.display='none';
-        setSyncStatus('未登录','warn');
-      }
-    });
-  }catch(e){
-    console.error('Firebase 初始化失败',e);
-    showAuthGate(true);
-    setSyncStatus('初始化失败','warn');
-    setAuthError('Firebase 初始化失败：'+(e?.message||e));
-  }
-}
-function firebaseLogin(event){
-  if(event)event.preventDefault();
-  setAuthError('');
-  if(!firebaseConfigIsComplete()){
-    setAuthError('Firebase config 还没有完整填写。');
-    return;
-  }
-  const email=(document.getElementById('firebase-email')?.value||'').trim();
-  const password=document.getElementById('firebase-password')?.value||'';
-  const btn=document.getElementById('firebase-login-btn');
-  if(btn){btn.disabled=true;btn.textContent='登录中…';}
-  firebase.auth().signInWithEmailAndPassword(email,password).catch(err=>{
-    setAuthError('登录失败：'+(err?.message||err));
-  }).finally(()=>{if(btn){btn.disabled=false;btn.textContent='登录并同步';}});
-}
-function firebaseLogout(){
-  if(firebaseAuth)firebaseAuth.signOut();
-}
 
 let lib=DEFAULT.map(mkC);
 let plan=null,shopDone={},curTab='lib';
@@ -1071,8 +1872,9 @@ let pickerState=null;
 let generating=false,genError='';
 let dgSrcCat=null,dgSrcDish=null;
 let people=3,buyDays=[0,2,5];
-const STATE_KEY='mealPlannerAppStateV8';
-const LEGACY_STATE_KEYS=['mealPlannerAppStateV7','mealPlannerAppStateV6','mealPlannerAppStateV5','mealPlannerAppStateV4','mealPlannerAppStateV3','mealPlannerAppStateV2'];
+const STATE_KEY='mealPlannerAppStateV9';
+const LEGACY_STATE_KEYS_V20_EXTRA=['mealPlannerAppStateV8'];
+const LEGACY_STATE_KEYS=['mealPlannerAppStateV8','mealPlannerAppStateV7','mealPlannerAppStateV6','mealPlannerAppStateV5','mealPlannerAppStateV4','mealPlannerAppStateV3','mealPlannerAppStateV2'];
 const DEFAULT_PANEL_NAMES={lib:'食谱库',plan:'本周食谱',shop:'购物清单'};
 const DEFAULT_APP_TITLE='🍽️ 家庭食谱规划';
 let panelOrder=['lib','plan','shop'];
@@ -1089,20 +1891,100 @@ const MEAL_CATEGORY_NAMES={
 };
 const STRUCTURED_CATEGORY_NAMES=Object.values(MEAL_CATEGORY_NAMES).flatMap(group=>Object.values(group));
 const OTHER_CATEGORY_NAMES=Object.values(MEAL_CATEGORY_NAMES.other);
-const MAX_NORMAL_DISHES=5;
 function isOtherCategoryName(name){return OTHER_CATEGORY_NAMES.includes(name);}
-function isLimitedCategoryName(name){return STRUCTURED_CATEGORY_NAMES.includes(name)&&!isOtherCategoryName(name);}
-function capCategoryDishes(cat){
-  if(cat&&Array.isArray(cat.dishes)&&isLimitedCategoryName(cat.name)&&cat.dishes.length>MAX_NORMAL_DISHES){
-    cat.dishes=cat.dishes.slice(0,MAX_NORMAL_DISHES);
-  }
-  return cat;
-}
+function isLimitedCategoryName(name){return false;}
+const MAX_NORMAL_DISHES=Infinity;
+function capCategoryDishes(cat){return cat;}
 function catNameFor(meal,nut){return MEAL_CATEGORY_NAMES?.[meal]?.[nut]||'';}
 
-const MEAL_LABELS={breakfast:'早餐',lunch:'午餐',dinner:'晚餐',other:'其它'};
+const MEAL_LABELS={breakfast:'早餐',nonbreakfast:'非早餐',lunch:'午餐',dinner:'晚餐',other:'其它'};
 const NUT_LABELS={protein:'蛋白质',vegfruit:'果蔬',carb:'碳水'};
 const LIB_GROUPS=['breakfast','lunch','dinner','other'];
+const BREAKFAST_KINDS=['drink','egg','main','other'];
+const BK_KIND_LABELS={drink:'饮品',egg:'蛋/奶',main:'主食',other:'其他'};
+const MEAL_TAG_LABELS={any:'通用',lunch:'仅午餐',dinner:'仅晚餐'};
+function mealTagOK(dish,meal){
+  if(meal==='breakfast')return !!dish.isBreakfast;
+  // 非早餐是食谱库维护入口：显示所有不是早餐的菜，但保留原来的午/晚/通用标签逻辑。
+  if(meal==='nonbreakfast')return !dish.isBreakfast;
+  // For lunch/dinner: breakfast dishes are excluded by default
+  if(dish.isBreakfast && !dish.alsoLunchDinner) return false;
+  const tag=dish.mealTag||'any';
+  if(tag==='any')return true;
+  if(meal==='lunch')return tag==='lunch';
+  if(meal==='dinner')return tag==='dinner';
+  return false;
+}
+function dishNuts(dish){
+  if(Array.isArray(dish.nuts)&&dish.nuts.length)return dish.nuts;
+  return ['protein'];
+}
+function inferBreakfastNuts(dish){
+  if(Array.isArray(dish?.nuts)&&dish.nuts.length)return dish.nuts.filter(n=>NUT.includes(n));
+  const k=dish?.bkKind||'';
+  const n=dish?.name||'';
+  if(k==='main')return ['carb'];
+  if(k==='drink'||k==='egg')return ['protein'];
+  if(/苹果|香蕉|蓝莓|水果|番茄|黄瓜|青菜|蔬|菜/.test(n))return ['vegfruit'];
+  if(/粥|面|饭|包|饺|馒|薯|肠粉|馄饨|面包|吐司|粉/.test(n))return ['carb'];
+  if(/奶|豆浆|蛋|咖啡|茶|果汁/.test(n))return ['protein'];
+  return ['protein'];
+}
+function bkKindFromNut(nut){
+  if(nut==='carb')return 'main';
+  if(nut==='vegfruit')return 'other';
+  return 'egg';
+}
+function inputIdForNut(prefix,nut){
+  const code=nut==='protein'?'pt':nut==='vegfruit'?'vg':'cb';
+  return `${prefix}-${code}`;
+}
+let MEAT_KINDS = null;
+let selMeatKind=null;
+let selVgFilter='all';
+let selCbFilter='all';
+function getMeatKinds(){
+  if(MEAT_KINDS) return MEAT_KINDS;
+  const saved = JSON.parse(localStorage.getItem('mealPlannerMeatKindsV1')||'null');
+  MEAT_KINDS = saved || ['牛','猪','鸡','鸭','鹅','鸽','鱼虾海鲜','蛋/豆腐'];
+  return MEAT_KINDS;
+}
+function saveMeatKinds(){ localStorage.setItem('mealPlannerMeatKindsV1', JSON.stringify(MEAT_KINDS)); scheduleSharedSave('meat-kinds'); }
+function ensureSelectedMeatKind(){
+  const kinds=getMeatKinds();
+  if(!kinds.length){ selMeatKind=null; return null; }
+  if(!selMeatKind || !kinds.includes(selMeatKind)) selMeatKind=kinds[0];
+  return selMeatKind;
+}
+function selectMeatKind(kind){
+  if(kind==='__all__'){
+    selMeatKind='__all__';
+    rLib();
+    return;
+  }
+  if(!getMeatKinds().includes(kind))return;
+  selMeatKind=kind;
+  rLib();
+}
+
+function inferMeatKind(name){
+  if(!name) return null;
+  for(const k of getMeatKinds()){
+    const parts = k.split(/[\/、]/);
+    for(const p of parts){
+      if(p && name.includes(p)) return k;
+    }
+  }
+  if(/排骨|肉片|瘦肉|五花|梅花|里脊/.test(name)) return '猪';
+  if(/牛腩|牛柳/.test(name)) return '牛';
+  if(/鸡翅|鸡腿|鸡胸/.test(name)) return '鸡';
+  if(/鱼|虾|蟹|贝|螺|蛤/.test(name)) return '鱼虾海鲜';
+  if(/蛋|豆腐|腐竹|豆皮|豆干/.test(name)){
+    const tofuKind = getMeatKinds().find(k=>k.includes('蛋')||k.includes('豆腐')||k.includes('豆'));
+    return tofuKind || null;
+  }
+  return null;
+}
 function categoryMetaByName(name){
   for(const meal of LIB_GROUPS){
     for(const nut of NUT){
@@ -1112,9 +1994,8 @@ function categoryMetaByName(name){
   return null;
 }
 function getCatIndexForSelection(){
-  const name=catNameFor(selMeal,selNut);
-  const idx=lib.findIndex(c=>c.name===name);
-  return idx>=0?idx:0;
+  if(!Array.isArray(lib)||!lib.length)return 0;
+  return Math.min(selCat|0, lib.length-1);
 }
 function syncMealNutFromSelCat(){
   const meta=categoryMetaByName(lib[selCat]?.name);
@@ -1178,16 +2059,140 @@ function migrateToMealCategories(rawCats){
   }else{
     normalized.forEach(c=>{
       if(STRUCTURED_CATEGORY_NAMES.includes(c.name))return;
-      c.dishes.forEach(d=>addDishToCategory(map,'其它-蛋白质',d));
+      c.dishes.forEach(d=>{
+        const isBk = !!d.isBreakfast || c.name==='早餐';
+        const nuts = isBk ? inferBreakfastNuts(d) : dishNuts(d).filter(n=>NUT.includes(n));
+        const targets = nuts.length ? nuts : ['protein'];
+        targets.forEach(n=>{
+          const targetName = isBk ? catNameFor('breakfast',n) : catNameFor('other',n);
+          addDishToCategory(map,targetName,{...d,nuts:targets,isBreakfast:isBk,bkKind:d.bkKind||bkKindFromNut(n)});
+        });
+      });
     });
   }
-  DEFAULT.map(mkC).forEach(c=>{ if(!map[c.name])map[c.name]=c; });
+  // v37: NEVER re-inject DEFAULT. Saved lib is the sole source of truth.
   return STRUCTURED_CATEGORY_NAMES.map(name=>capCategoryDishes(map[name]||mkC({name,dishes:[]})));
 }
 function normalizeLoadedLib(raw){
-  if(!Array.isArray(raw))return DEFAULT.map(mkC);
-  try{return migrateToMealCategories(raw).map(capCategoryDishes);}catch(e){return DEFAULT.map(mkC).map(capCategoryDishes);}
+  const migrated=migrateToMealCategories(raw);
+  const withFields=migrated.map(cat=>({
+    ...cat,
+    dishes:(cat.dishes||[]).map(d=>{
+      const out={...d};
+      if(typeof out.meatKind==='undefined'||out.meatKind===null){
+        if(dishNuts(out).includes('protein') && !out.isBreakfast){
+          out.meatKind = inferMeatKind(out.name);
+        } else {
+          out.meatKind = null;
+        }
+      }
+      const nutMeta=categoryMetaByName(cat.name);
+      if(nutMeta && NUT.includes(nutMeta.nut)){
+        if(!Array.isArray(out.nuts)||!out.nuts.length||(out.nuts.length===1&&out.nuts[0]==='protein'&&nutMeta.nut!=='protein')){
+          out.nuts=[nutMeta.nut];
+        }
+      } else if(!Array.isArray(out.nuts)||!out.nuts.length){
+        out.nuts=['protein'];
+      }
+      const tagMeta=categoryMetaByName(cat.name);
+      if(tagMeta){
+        if(tagMeta.meal==='lunch') out.mealTag='lunch';
+        else if(tagMeta.meal==='dinner') out.mealTag='dinner';
+        else if(tagMeta.meal==='breakfast') out.mealTag='any';
+        else if(!out.mealTag) out.mealTag='any';
+      } else if(!out.mealTag) out.mealTag='any';
+      const metaCheck=categoryMetaByName(cat.name);
+      if(metaCheck){
+        out.isBreakfast = (metaCheck.meal==='breakfast');
+      }else if(typeof out.isBreakfast!=='boolean'){
+        out.isBreakfast=false;
+      }
+      if(out.isBreakfast){
+        const n=out.name||'';
+        const bkMeta=categoryMetaByName(cat.name);
+        if(bkMeta && bkMeta.nut==='vegfruit'){ out.bkKind='other'; }
+        else if(bkMeta && bkMeta.nut==='carb'){ out.bkKind='main'; }
+        else if(/粥|面|饭|包|饺|馒|薯|肠粉|馄饨|面包|吐司/.test(n)) out.bkKind='main';
+        else if(/奶|豆浆|咖啡|茶|果汁/.test(n)) out.bkKind='drink';
+        else if(/蛋/.test(n)) out.bkKind='egg';
+        else if(!out.bkKind) out.bkKind='other';
+      } else if(!out.bkKind) out.bkKind='main';
+      return out;
+    })
+  }));
+  return withFields;
 }
+function allDishesFlat(){
+  const out=[];
+  lib.forEach((cat,ci)=>{
+    cat.dishes.forEach((dish,di)=>out.push({ci,di,cat,dish,name:dish.name}));
+  });
+  return out;
+}
+function proteinDishesByMeat(meal){
+  const groups={};
+  const kinds=getMeatKinds();
+  for(const k of kinds) groups[k]=[];
+  const seen=new Set();
+  for(const it of allDishesFlat()){
+    if(seen.has(it.name))continue;
+    if(!mealTagOK(it.dish,meal))continue;
+    if(!dishNuts(it.dish).includes('protein'))continue;
+    let mk = it.dish.meatKind || inferMeatKind(it.name);
+    if(mk && groups[mk]){
+      it.dish.meatKind = mk;
+      seen.add(it.name);
+      groups[mk].push(it);
+    }
+  }
+  return groups;
+}
+function dishesForMealAndNut(meal,nut){
+  const seen=new Set();
+  const out=[];
+  for(const{ci,di,cat,dish,name} of allDishesFlat()){
+    if(seen.has(name))continue;
+    if(!mealTagOK(dish,meal))continue;
+    if(!dishNuts(dish).includes(nut))continue;
+    seen.add(name);
+    out.push({ci,di,cat,dish,name});
+  }
+  return out;
+}
+function breakfastDishesByKind(){
+  const groups={drink:[],egg:[],main:[],other:[]};
+  const seen=new Set();
+  for(const it of allDishesFlat()){
+    if(!it.dish.isBreakfast)continue;
+    if(seen.has(it.name))continue;
+    seen.add(it.name);
+    const k=BREAKFAST_KINDS.includes(it.dish.bkKind)?it.dish.bkKind:'other';
+    groups[k].push(it);
+  }
+  return groups;
+}
+
+function migrateDishNutsForV36(){
+  // v36: non-breakfast dishes get exactly ONE nut type (no more cross-listing).
+  // Pick primary in order: what's already there first entry, or the meatKind hint.
+  if(!Array.isArray(lib)) return;
+  for(const cat of lib){
+    if(!Array.isArray(cat.dishes)) continue;
+    for(const d of cat.dishes){
+      if(d.isBreakfast) continue;
+      const arr = Array.isArray(d.nuts) ? d.nuts.filter(n=>n==='protein'||n==='vegfruit'||n==='carb') : [];
+      if(arr.length<=1){
+        d.nuts = arr.length ? [arr[0]] : ['protein'];
+        continue;
+      }
+      // multi-nut: keep the first one, unless meatKind says protein
+      let primary = arr[0];
+      if(d.meatKind) primary = 'protein';
+      d.nuts = [primary];
+    }
+  }
+}
+
 function savePlannerState(){
   try{
     if(weekAnchor){
@@ -1198,8 +2203,8 @@ function savePlannerState(){
     localStorage.setItem(STATE_KEY, JSON.stringify({
       lib,planByWeek,plan,shopDone,people,buyDays,selCat,selMeal,selNut
     }));
+    scheduleSharedSave('planner-state');
   }catch(e){console.warn('保存失败',e);}
-  scheduleFirebaseSave('planner-state');
 }
 function loadPlannerState(){
   try{
@@ -1219,7 +2224,7 @@ function loadPlannerState(){
     if(Array.isArray(saved.buyDays)&&saved.buyDays.length) buyDays=saved.buyDays.map(Number).filter(n=>n>=0&&n<=6);
     if(!buyDays.length) buyDays=[0,2,5];
     if(Number.isInteger(saved.selCat)) selCat=Math.max(0,Math.min(saved.selCat,lib.length-1));
-    if(saved.selMeal&&MEALS.includes(saved.selMeal)) selMeal=saved.selMeal;
+    if(saved.selMeal && ['breakfast','nonbreakfast','lunch','dinner'].includes(saved.selMeal)) selMeal=(saved.selMeal==='breakfast'?'breakfast':'nonbreakfast'); else selMeal='breakfast';
     if(saved.selNut&&NUT.includes(saved.selNut)) selNut=saved.selNut;
     lib=normalizeLoadedLib(lib).map(capCategoryDishes);
     selCat=getCatIndexForSelection();
@@ -1300,8 +2305,7 @@ function renameAppTitle(){
   applyAppTitle();
 }
 function saveUiPrefs(){
-  try{ localStorage.setItem('mealPlannerUiPrefsV3', JSON.stringify({panelOrder,panelNames,weekAnchor,appTitle,ownerByWeek})); }catch(e){}
-  scheduleFirebaseSave('ui-prefs');
+  try{ localStorage.setItem('mealPlannerUiPrefsV3', JSON.stringify({panelOrder,panelNames,weekAnchor,appTitle,ownerByWeek})); scheduleSharedSave('ui-prefs'); }catch(e){}
 }
 function loadUiPrefs(){
   try{
@@ -1364,6 +2368,7 @@ function setWeekAnchor(v){
 loadUiPrefs();
 loadPlannerState();
 lib=normalizeLoadedLib(lib).map(capCategoryDishes);
+migrateDishNutsForV36();
 if(![2,3].includes(people)) people=3;
 selCat=getCatIndexForSelection();
 
@@ -1390,62 +2395,361 @@ function getSorted(ci){
 }
 
 function rLib(){
-  selCat=getCatIndexForSelection();
-  const cat=lib[selCat]||lib[0];
-  const total=lib.reduce((a,c)=>a+c.dishes.length,0);
-  const mealCounts=LIB_GROUPS.reduce((acc,m)=>{acc[m]=NUT.reduce((sum,n)=>sum+(lib.find(c=>c.name===catNameFor(m,n))?.dishes.length||0),0);return acc;},{});
-  let sb=`<div class="sb-hd drawer-sb-hd"><span>食谱库 · ${total}道</span><small>抽屉分类 · 每类最多5个</small></div>`;
-  sb+=`<div class="drawer-nav">`;
-  LIB_GROUPS.forEach(m=>{
-    const isOpen=selMeal===m;
-    sb+=`<div class="drawer-group ${isOpen?'on':''}">
-      <button class="drawer-head" onclick="selectMeal('${m}')">
-        <span class="drawer-title">${MEAL_LABELS[m]}</span>
-        <span class="drawer-count">${mealCounts[m]}道</span>
-        <span class="drawer-arrow">›</span>
-      </button>
-      <div class="drawer-sub">`;
-    NUT.forEach(n=>{
-      const cname=catNameFor(m,n);
-      const cnt=lib.find(c=>c.name===cname)?.dishes.length||0;
-      sb+=`<button class="drawer-subitem ${selMeal===m&&selNut===n?'on':''}" onclick="selectMealNut('${m}','${n}')">
-        <span>${NUT_LABELS[n]}</span><em>${cnt}</em>
+  selMeal = (selMeal==='breakfast') ? 'breakfast' : 'nonbreakfast';
+  const totalDishes = new Set();
+  allDishesFlat().forEach(it => totalDishes.add(it.name));
+  const bkCnt = dishesForMealAndNut('breakfast','protein').length + dishesForMealAndNut('breakfast','vegfruit').length + dishesForMealAndNut('breakfast','carb').length;
+  const nbCnt = dishesForMealAndNut('nonbreakfast','protein').length + dishesForMealAndNut('nonbreakfast','vegfruit').length + dishesForMealAndNut('nonbreakfast','carb').length;
+
+  let html = `<div class="lib-head">
+    <div class="lib-title">
+      <span>食谱库</span>
+      <small>共 ${totalDishes.size} 道菜 · 点击菜名可编辑详情</small>
+    </div>
+    <div class="meal-seg" role="tablist">
+      <button class="meal-seg-btn ${selMeal==='breakfast'?'on':''}" onclick="selMeal='breakfast';savePlannerState();rLib()">早餐<em>${bkCnt}</em></button>
+      <button class="meal-seg-btn ${selMeal==='nonbreakfast'?'on':''}" onclick="selMeal='nonbreakfast';savePlannerState();rLib()">非早餐<em>${nbCnt}</em></button>
+    </div>
+  </div>`;
+
+  if(selMeal==='breakfast'){
+    // breakfast has no verbose hint in v30
+    html += `<div class="lib-table">`;
+    NUT.forEach(nut=>{
+      const items = dishesForMealAndNut('breakfast',nut).sort((a,b)=>a.name.localeCompare(b.name,'zh-Hans-u-co-pinyin'));
+      const cellCls = nut==='protein'?'nut-cell-pt':nut==='vegfruit'?'nut-cell-vg':'nut-cell-cb';
+      const badgeCls = nut==='protein'?'protein':nut==='vegfruit'?'vegfruit':'carb';
+      const chipCls = nut==='protein'?'nut-protein':nut==='vegfruit'?'nut-vegfruit':'nut-carb';
+      const inpId = inputIdForNut('add-bk',nut);
+      html += `<div class="lib-row">
+        <div class="lib-cell lib-cell-nut ${cellCls}">
+          <div class="nut-col-badge ${badgeCls}">${NC[nut]}</div>
+          <em class="nut-cnt">${items.length}</em>
+        </div>
+        <div class="lib-cell lib-cell-body">
+          <div class="v30-dish-head">
+            <span class="v30-dish-head-label">${items.length} 项</span>
+            <button class="v30-head-add" onclick="openCreateDishModal('breakfast','${nut}','')" title="添加菜品">＋</button>
+          </div>
+          <div class="nut-chips-simple">`;
+      items.forEach(it=>{
+        const nutsArr = dishNuts(it.dish);
+        const isCombo = nutsArr.length>1;
+        html += `<span class="dchip ${chipCls}" onclick="openDetail(${it.ci},${it.di})">
+          <span class="dname">${it.name}</span>
+          ${isCombo?'<span class="tag-combo">组合</span>':''}
+          <span class="dx" onclick="event.stopPropagation();delDishByName('${esc(it.name)}')">✕</span>
+        </span>`;
+      });
+      if(!items.length) html += `<span class="empty-chip">暂无早餐${NC[nut]}</span>`;
+      html += `</div></div></div>`;
+    });
+    html += `</div>`;
+    // removed in v30
+  } else {
+    const m = 'nonbreakfast';
+
+    html += `<div class="lib-table">`;
+
+    // ═══ Protein row (v37): nut-label | [全部 + meat-list] | dish-chips ═══
+    const meatGroups = proteinDishesByMeat(m);
+    const orderedMeat = getMeatKinds();
+    const totalProtein = orderedMeat.reduce((sum,k)=>sum+(meatGroups[k]?.length||0),0);
+    // v37: 支持 selMeatKind='__all__' 显示全部蛋白质
+    const activeMeat = (selMeatKind==='__all__') ? '__all__' : ensureSelectedMeatKind();
+    let activeItems;
+    if(activeMeat==='__all__'){
+      activeItems = [];
+      orderedMeat.forEach(k=>{ activeItems.push(...(meatGroups[k]||[])); });
+    } else {
+      activeItems = activeMeat ? [...(meatGroups[activeMeat]||[])] : [];
+    }
+    activeItems.sort((a,b)=>a.name.localeCompare(b.name,'zh-Hans-u-co-pinyin'));
+    const activeHeadLabel = activeMeat==='__all__' ? ('全部 · '+activeItems.length+' 道')
+                                                  : (activeMeat ? activeMeat+' · '+activeItems.length+' 道' : '未选肉类');
+    html += `<div class="lib-row v30-row">
+      <div class="lib-cell lib-cell-nut nut-cell-pt">
+        <div class="nut-col-badge protein">蛋白质</div>
+        <em class="nut-cnt">${totalProtein}</em>
+      </div>
+      <div class="lib-cell v30-sub-cell">
+        <button class="v30-sub-item ${activeMeat==='__all__'?'on':''}" onclick="selectMeatKind('__all__')">
+          <span class="v30-sub-name">全部</span>
+          <em class="v30-sub-count">${totalProtein}</em>
+        </button>`;
+    orderedMeat.forEach(k=>{
+      const items = meatGroups[k]||[];
+      html += `<button class="v30-sub-item ${activeMeat===k?'on':''}" onclick="selectMeatKind('${esc(k)}')">
+        <span class="v30-sub-name">${k}</span>
+        <em class="v30-sub-count">${items.length}</em>
+        <span class="v30-sub-x" title="删除${k}分类" onclick="event.stopPropagation();deleteMeatKind('${esc(k)}')">✕</span>
       </button>`;
     });
-    sb+=`</div></div>`;
-  });
-  sb+=`</div>`;
-  const sorted=getSorted(selCat);
-  let mn='';
-  if(cat){
-    const isLimited=isLimitedCategoryName(cat.name);
-    const limitNote=isLimited?`<span class="limit-note">${cat.dishes.length}/${MAX_NORMAL_DISHES}</span>`:`<span class="limit-note muted">仅收集</span>`;
-    mn+=`<div class="lib-hd structured-lib-hd"><div><div class="lib-breadcrumb">${MEAL_LABELS[selMeal]} / ${NUT_LABELS[selNut]} ${limitNote}</div><h2>${cat.name}</h2></div>
-      <div class="sort-row">
-        <button class="sort-btn ${!cat.mo?'on':''}" onclick="lib[${selCat}].mo=false;savePlannerState();rLib()">拼音</button>
-        <button class="sort-btn ${cat.mo?'on':''}" onclick="lib[${selCat}].mo=true;savePlannerState();rLib()">手动</button>
+    html += `<div class="v30-sub-add">
+      <input class="inp inp-xs" id="new-meat-kind" placeholder="＋ 肉类" onkeydown="if(event.key==='Enter')addMeatKind()">
+      <button class="v30-add-btn" onclick="addMeatKind()" title="新增肉类分类">＋</button>
+    </div>
       </div>
-    </div><div class="dish-grid">`;
-    if(!sorted.length)mn+=`<span class="empty-tip">暂无菜品，在下方添加</span>`;
-    sorted.forEach(d=>{
-      const di=lib[selCat].dishes.indexOf(d);
-      mn+=`<span class="dchip" draggable="${cat.mo}"
-        ondragstart="cat.mo&&(dgSrcDish=${di},event.dataTransfer.effectAllowed='move')"
-        ondragover="cat.mo&&event.preventDefault()"
-        ondrop="cat.mo&&dropDish(event,${di})">
-        ${cat.mo?'<span class="ddh">⠿</span>':''}
-        <span onclick="openDetail(${selCat},${di})">${d.name}</span>
-        ${d.image?'<span class="dico">📷</span>':''}
-        ${d.ingredients.length?'<span class="dico">🥄</span>':''}
-        <span class="dx" onclick="event.stopPropagation();delDish(${selCat},${di})">✕</span>
+      <div class="lib-cell v30-dish-cell">
+        <div class="v30-dish-head">
+          <span class="v30-dish-head-label">${activeHeadLabel}</span>
+          <button class="v30-head-add" onclick="openCreateDishModal('nonbreakfast','protein','${esc(activeMeat==='__all__'?'':(activeMeat||''))}')" title="添加菜品">＋</button>
+        </div>
+        <div class="v30-dish-chips">`;
+    activeItems.forEach(it=>{
+      const nutsArr = dishNuts(it.dish);
+      const isCombo = nutsArr.length>1;
+      const tag = it.dish.mealTag||'any';
+      const tagLabel = tag==='lunch'?'午':tag==='dinner'?'晚':'通';
+      const tagCls = tag==='lunch'?'lunch':tag==='dinner'?'dinner':'any';
+      // 展示所属肉类小标
+      const mkLabel = activeMeat==='__all__' && it.dish.meatKind ? `<span class="tag-meat">${it.dish.meatKind}</span>` : '';
+      html += `<span class="dchip nut-protein" onclick="openDetail(${it.ci},${it.di})">
+        <span class="dname">${it.name}</span>
+        ${mkLabel}
+        <span class="tag-m tag-${tagCls}">${tagLabel}</span>
+        ${isCombo?'<span class="tag-combo">组</span>':''}
+        <span class="dx" onclick="event.stopPropagation();delDishByName('${esc(it.name)}')">✕</span>
       </span>`;
     });
-    const maxReached=isLimitedCategoryName(cat.name)&&cat.dishes.length>=MAX_NORMAL_DISHES;
-    mn+=`</div><div class="add-dish-row"><input class="inp" id="di" ${maxReached?'disabled':''} placeholder="${maxReached?'该类别最多保留5个菜名':'给「'+cat.name+'」添加菜名，回车添加…'}" onkeydown="if(event.key==='Enter')addDish()"><button class="btn btn-p" onclick="addDish()" ${maxReached?'disabled':''}>添加</button></div>`;
+    html += `</div></div>
+    </div>`;
+
+    // ═══ Vegfruit row (v37): nut-label | 全部 label | dish-chips ═══
+    // 去掉通用/仅午/仅晚筛选按钮，一个库里所有果蔬统一展示
+    const allVeg = dishesForMealAndNut(m,'vegfruit');
+    const vegItems = [...allVeg].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hans-u-co-pinyin'));
+    html += `<div class="lib-row v30-row">
+      <div class="lib-cell lib-cell-nut nut-cell-vg">
+        <div class="nut-col-badge vegfruit">果蔬</div>
+        <em class="nut-cnt">${allVeg.length}</em>
+      </div>
+      <div class="lib-cell v30-sub-cell">
+        <button class="v30-sub-item on"><span class="v30-sub-name">全部</span><em class="v30-sub-count">${allVeg.length}</em></button>
+      </div>
+      <div class="lib-cell v30-dish-cell">
+        <div class="v30-dish-head">
+          <span class="v30-dish-head-label">全部 · ${vegItems.length} 道</span>
+          <button class="v30-head-add" onclick="openCreateDishModal('nonbreakfast','vegfruit','')" title="添加菜品">＋</button>
+        </div>
+        <div class="v30-dish-chips">`;
+    vegItems.forEach(it=>{
+      const tag = it.dish.mealTag||'any';
+      const tagLabel = tag==='lunch'?'午':tag==='dinner'?'晚':'通';
+      const tagCls = tag==='lunch'?'lunch':tag==='dinner'?'dinner':'any';
+      html += `<span class="dchip nut-vegfruit" onclick="openDetail(${it.ci},${it.di})">
+        <span class="dname">${it.name}</span>
+        <span class="tag-m tag-${tagCls}">${tagLabel}</span>
+        <span class="dx" onclick="event.stopPropagation();delDishByName('${esc(it.name)}')">✕</span>
+      </span>`;
+    });
+    html += `</div></div>
+    </div>`;
+
+    // ═══ Carb row (v37): nut-label | 全部 label | dish-chips ═══
+    // 去掉通用/仅午/仅晚筛选按钮，一个库里所有碳水统一展示
+    const allCarb = dishesForMealAndNut(m,'carb');
+    const carbItems = [...allCarb].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hans-u-co-pinyin'));
+    html += `<div class="lib-row v30-row">
+      <div class="lib-cell lib-cell-nut nut-cell-cb">
+        <div class="nut-col-badge carb">碳水</div>
+        <em class="nut-cnt">${allCarb.length}</em>
+      </div>
+      <div class="lib-cell v30-sub-cell">
+        <button class="v30-sub-item on"><span class="v30-sub-name">全部</span><em class="v30-sub-count">${allCarb.length}</em></button>
+      </div>
+      <div class="lib-cell v30-dish-cell">
+        <div class="v30-dish-head">
+          <span class="v30-dish-head-label">全部 · ${carbItems.length} 道</span>
+          <button class="v30-head-add" onclick="openCreateDishModal('nonbreakfast','carb','')" title="添加菜品">＋</button>
+        </div>
+        <div class="v30-dish-chips">`;
+    carbItems.forEach(it=>{
+      const tag = it.dish.mealTag||'any';
+      const tagLabel = tag==='lunch'?'午':tag==='dinner'?'晚':'通';
+      const tagCls = tag==='lunch'?'lunch':tag==='dinner'?'dinner':'any';
+      html += `<span class="dchip nut-carb" onclick="openDetail(${it.ci},${it.di})">
+        <span class="dname">${it.name}</span>
+        <span class="tag-m tag-${tagCls}">${tagLabel}</span>
+        <span class="dx" onclick="event.stopPropagation();delDishByName('${esc(it.name)}')">✕</span>
+      </span>`;
+    });
+    html += `</div></div>
+    </div>`;
+
+    html += `</div>`;
   }
-  document.getElementById('lib-sb').innerHTML=sb;
-  document.getElementById('lib-main').innerHTML=mn;
+
+  const mainEl = document.getElementById('lib-main');
+  const sbEl = document.getElementById('lib-sb');
+  if(sbEl) sbEl.innerHTML = '';
+  if(mainEl) mainEl.innerHTML = html;
 }
+function toggleMeat(key){
+  window[key] = !window[key];
+  rLib();
+}
+
+function addBreakfastDishByNut(nut){
+  if(!NUT.includes(nut))nut='protein';
+  const inp = document.getElementById(inputIdForNut('add-bk',nut));
+  const v = (inp?.value||'').trim();
+  if(!v) return;
+  const existingBreakfast = allDishesFlat().find(it=>it.name===v && it.dish.isBreakfast);
+  if(existingBreakfast){
+    const d=existingBreakfast.dish;
+    const cur=dishNuts(d).filter(n=>NUT.includes(n));
+    if(!cur.includes(nut))cur.push(nut);
+    d.nuts=cur.length?cur:[nut];
+    d.bkKind=d.bkKind||bkKindFromNut(nut);
+  }else{
+    const catName=catNameFor('breakfast',nut);
+    let targetCat = lib.find(c=>c.name===catName);
+    if(!targetCat){ lib.push(mkC({name:catName,dishes:[]})); targetCat=lib[lib.length-1]; }
+    const existingAny = allDishesFlat().find(it=>it.name===v)?.dish;
+    const dish = mkD(existingAny||v);
+    dish.name = v;
+    dish.isBreakfast = true;
+    dish.bkKind = bkKindFromNut(nut);
+    dish.nuts = [nut];
+    dish.mealTag = 'any';
+    dish.meatKind = null;
+    targetCat.dishes.push(dish);
+  }
+  if(inp) inp.value='';
+  savePlannerState(); rLib();
+}
+
+function addBreakfastDish(){ addBreakfastDishByNut('protein'); }
+
+
+function addMeatDish(meatKind, meal){
+  if(!meatKind){ alert('请先在左侧选一个肉类分类（或新增一个）。'); return; }
+  const inp = document.getElementById('add-meat-'+meatKind);
+  const v = (inp?.value||'').trim();
+  if(!v) return;
+  if(allDishesFlat().some(it=>it.name===v && !it.dish.isBreakfast)){
+    alert('非早餐库已有同名菜品。如需修改请点击它编辑详情。');
+    return;
+  }
+  const targetCat = lib.find(c=>c.name==='非早餐通用') || lib.find(c=>c.name==='午晚餐通用') || (lib.push(mkC({name:'非早餐通用',dishes:[]})), lib[lib.length-1]);
+  const dish = mkD(v);
+  dish.nuts = ['protein'];
+  dish.mealTag = 'any';
+  dish.isBreakfast = false;
+  dish.meatKind = meatKind;
+  targetCat.dishes.push(dish);
+  if(inp) inp.value='';
+  savePlannerState(); rLib();
+}
+
+function addSimpleDish(nut, meal){
+  const inp = document.getElementById('add-'+(nut==='vegfruit'?'vg':'cb'));
+  const v = (inp?.value||'').trim();
+  if(!v) return;
+  if(allDishesFlat().some(it=>it.name===v && !it.dish.isBreakfast)){
+    alert('非早餐库已有同名菜品。如需修改请点击它编辑详情。');
+    return;
+  }
+  const targetCat = lib.find(c=>c.name==='非早餐通用') || lib.find(c=>c.name==='午晚餐通用') || (lib.push(mkC({name:'非早餐通用',dishes:[]})), lib[lib.length-1]);
+  const dish = mkD(v);
+  dish.nuts = [nut];
+  dish.mealTag = 'any';
+  dish.isBreakfast = false;
+  dish.meatKind = null;
+  targetCat.dishes.push(dish);
+  if(inp) inp.value='';
+  savePlannerState(); rLib();
+}
+
+function addMeatKind(){
+  const inp=document.getElementById('new-meat-kind');
+  let v=(inp?.value||'').trim();
+  if(!v){
+    const p=prompt('新增肉类分类（例如：羊、兔、海参、贝类）','');
+    if(p===null)return;
+    v=p.trim();
+  }
+  if(!v)return;
+  const kinds=getMeatKinds();
+  if(kinds.includes(v)){
+    alert('这个肉类分类已经存在。');
+    if(inp) inp.value='';
+    selMeatKind=v;
+    rLib();
+    return;
+  }
+  MEAT_KINDS=[...kinds,v];
+  saveMeatKinds();
+  selMeatKind=v;
+  if(inp) inp.value='';
+  savePlannerState();
+  rLib();
+}
+function removeDishNamesFromPlanObj(planObj,names){
+  if(!planObj||!Array.isArray(planObj)||!names||!names.size)return;
+  planObj.forEach(day=>{
+    if(!day)return;
+    MEALS.forEach(meal=>{
+      if(!day[meal])return;
+      NUT.forEach(nut=>{
+        if(Array.isArray(day[meal][nut])) day[meal][nut]=day[meal][nut].filter(x=>!names.has(x));
+      });
+    });
+  });
+}
+function deleteMeatKind(kind){
+  const kinds=getMeatKinds();
+  let target=(kind||'').trim();
+  if(!target){
+    const p=prompt('输入要删除的肉类分类名称', kinds[0]||'');
+    if(p===null)return;
+    target=p.trim();
+  }
+  if(!target)return;
+  if(!kinds.includes(target)){
+    alert('没有找到这个肉类分类。');
+    return;
+  }
+  if(kinds.length<=1){
+    alert('至少需要保留一个肉类分类。');
+    return;
+  }
+  const namesToDelete=new Set();
+  for(const cat of lib){
+    for(const d of cat.dishes){
+      if(d.meatKind===target) namesToDelete.add(d.name);
+    }
+  }
+  const count=namesToDelete.size;
+  const msg=count>0
+    ? `删除「${target}」分类？\n该分类下的 ${count} 道菜会一起删除，并从本周食谱中移除。`
+    : `删除「${target}」分类？`;
+  if(!confirm(msg))return;
+  for(const cat of lib){
+    cat.dishes = cat.dishes.filter(d=>d.meatKind!==target);
+  }
+  MEAT_KINDS=kinds.filter(k=>k!==target);
+  if(selMeatKind===target) selMeatKind=MEAT_KINDS[0]||null;
+  saveMeatKinds();
+  delete window['exp_nonbreakfast_'+target];
+  removeDishNamesFromPlanObj(plan,namesToDelete);
+  Object.keys(planByWeek||{}).forEach(key=>removeDishNamesFromPlanObj(planByWeek[key],namesToDelete));
+  savePlannerState();
+  rLib();
+  if(curTab==='plan')rPlan();
+  if(curTab==='shop')rShop();
+}
+function manageMeatKinds(){ addMeatKind(); }
+function delDishByName(name){
+  if(!confirm(`删除菜品「${name}」？`))return;
+  for(const cat of lib){
+    const idx = cat.dishes.findIndex(d=>d.name===name);
+    if(idx>=0) cat.dishes.splice(idx,1);
+  }
+  savePlannerState(); rLib();
+}
+
 function addCat(){const v=(document.getElementById('nc')||{}).value?.trim();if(!v)return;lib.push(mkC({name:v,dishes:[]}));selCat=lib.length-1;showAddCat=false;savePlannerState();rLib();}
 function delCat(ci){if(!confirm(`删除「${lib[ci].name}」？`))return;lib.splice(ci,1);if(selCat>=lib.length)selCat=lib.length-1;savePlannerState();rLib();}
 function addDish(){const inp=document.getElementById('di');const v=(inp?.value||'').trim();if(!v||lib[selCat].dishes.find(d=>d.name===v))return;if(isLimitedCategoryName(lib[selCat].name)&&lib[selCat].dishes.length>=MAX_NORMAL_DISHES){alert('这个类别最多保留5个菜名。');return;}lib[selCat].dishes.push(mkD(v));capCategoryDishes(lib[selCat]);inp.value='';savePlannerState();rLib();}
@@ -1460,21 +2764,263 @@ function dropCat(e,i){
 function dropDish(e,i){e.preventDefault();if(dgSrcDish===null||dgSrcDish===i)return;const[it]=lib[selCat].dishes.splice(dgSrcDish,1);lib[selCat].dishes.splice(i,0,it);dgSrcDish=null;savePlannerState();rLib();}
 
 /* DETAIL */
-function openDetail(ci,di){dci=ci;ddi=di;document.getElementById('d-ov').style.display='block';document.getElementById('d-pn').classList.add('open');rDetail();}
+
+// ═══ v31: Create-dish modal ═══
+let cdState = null; // {context, targetNut, targetMeat, name, mealTag, nuts, steps, image, bkKind}
+
+function openCreateDishModal(context, targetNut, targetMeat){
+  cdState = {
+    context, targetNut, targetMeat,
+    name: '',
+    mealTag: 'any',
+    nuts: [targetNut],
+    steps: [''],
+    image: null,
+    bkKind: context==='breakfast' ? (targetNut==='protein'?'egg':targetNut==='vegfruit'?'other':'main') : 'main',
+    editCi: null, editDi: null
+  };
+  document.getElementById('cd-modal').classList.add('open');
+  renderCreateDishModal();
+  setTimeout(()=>{
+    const el=document.getElementById('cd-name-inp');
+    if(el)el.focus();
+  }, 40);
+}
+function closeCreateDishModal(){
+  document.getElementById('cd-modal').classList.remove('open');
+  cdState = null;
+}
+function renderCreateDishModal(){
+  if(!cdState)return;
+  const st=cdState;
+  const isEdit = (st.editCi!==null && st.editDi!==null);
+  const titleText = isEdit 
+    ? (st.context==='breakfast' ? '编辑早餐项目' : '编辑菜品')
+    : (st.context==='breakfast' ? '新增早餐项目' : '新增菜品');
+  document.getElementById('cd-modal-title').textContent = titleText;
+  const body = document.getElementById('cd-modal-body');
+  let h = '';
+  // Name
+  h += `<div class="cd-sec">
+    <label class="sec-lbl">菜品名称</label>
+    <input class="inp" id="cd-name-inp" value="${(st.name||'').replace(/"/g,'&quot;')}" placeholder="例如：姜葱炒牛肉" oninput="cdState.name=this.value">
+  </div>`;
+
+  // Meal tag (non-breakfast only)
+  if(st.context!=='breakfast'){
+    h += `<div class="cd-sec">
+      <label class="sec-lbl">餐次标签</label>
+      <div class="cd-radios">
+        <label class="${st.mealTag==='any'?'on':''}" onclick="cdState.mealTag='any';renderCreateDishModal()">通用</label>
+        <label class="${st.mealTag==='lunch'?'on':''}" onclick="cdState.mealTag='lunch';renderCreateDishModal()">仅午餐</label>
+        <label class="${st.mealTag==='dinner'?'on':''}" onclick="cdState.mealTag='dinner';renderCreateDishModal()">仅晚餐</label>
+      </div>
+    </div>`;
+  }
+
+  // Nutrition types (multi-select) — HIDDEN for all non-breakfast dishes.
+  // Non-breakfast dishes belong to exactly ONE nutrition category, decided by
+  // where the user clicked + . No combo-dish / cross-category listing.
+  // Breakfast still allows multi-select (早餐项目可以身兼多种营养角色).
+  if(st.context==='nonbreakfast'){
+    // Force nuts to single entry matching targetNut
+    const lockTo = st.targetNut || 'protein';
+    if(!(st.nuts.length===1 && st.nuts[0]===lockTo)){
+      st.nuts = [lockTo];
+    }
+  } else {
+    h += `<div class="cd-sec">
+      <label class="sec-lbl">营养类型（可多选）</label>
+      <div class="cd-radios">
+        <label class="${st.nuts.includes('protein')?'on':''}" onclick="cdToggleNut('protein')">蛋白质</label>
+        <label class="${st.nuts.includes('vegfruit')?'on':''}" onclick="cdToggleNut('vegfruit')">果蔬</label>
+        <label class="${st.nuts.includes('carb')?'on':''}" onclick="cdToggleNut('carb')">碳水</label>
+      </div>
+    </div>`;
+  }
+
+  // Meat kind (non-breakfast + protein in nuts)
+  if(st.context!=='breakfast' && st.nuts.includes('protein')){
+    const meatOpts = getMeatKinds();
+    h += `<div class="cd-sec">
+      <label class="sec-lbl">肉类子分类</label>
+      <div class="cd-radios">`;
+    meatOpts.forEach(k=>{
+      h += `<label class="${st.targetMeat===k?'on':''}" onclick="cdState.targetMeat='${esc(k)}';renderCreateDishModal()">${k}</label>`;
+    });
+    h += `</div>
+    </div>`;
+  }
+
+
+  // Image
+  h += `<div class="cd-sec">
+    <label class="sec-lbl">菜品图片（可选）</label>
+    <div class="cd-img-slot" onclick="document.getElementById('cd-img-file').click()">
+      ${st.image?`<img src="${st.image}">`:'<span class="cd-img-lbl">📷 点击上传</span>'}
+      <input type="file" id="cd-img-file" accept="image/*" onchange="cdUploadImage(event)" style="display:none">
+    </div>
+  </div>`;
+
+  // Cooking steps
+  h += `<div class="cd-sec">
+    <label class="sec-lbl">烹饪步骤（可选）</label>
+    <div class="cd-steps-list">`;
+  st.steps.forEach((step, si)=>{
+    h += `<div class="cd-step-row">
+      <div class="cd-step-num">${si+1}</div>
+      <textarea class="cd-step-ta" placeholder="第${si+1}步…" oninput="cdState.steps[${si}]=this.value">${(step||'').replace(/</g,'&lt;')}</textarea>
+      <span class="cd-step-del" onclick="cdDelStep(${si})">✕</span>
+    </div>`;
+  });
+  h += `</div>
+    <button class="btn btn-xs" style="margin-top:6px" onclick="cdAddStep()">＋ 添加步骤</button>
+  </div>`;
+
+  body.innerHTML = h;
+  const ft = document.getElementById('cd-modal-ft');
+  if(ft){
+    ft.innerHTML = isEdit
+      ? `<button class="btn btn-d" onclick="deleteDishFromEditModal()">删除</button>
+         <span style="flex:1"></span>
+         <button class="btn" onclick="closeCreateDishModal()">取消</button>
+         <button class="btn btn-p" onclick="submitCreateDish()">保存</button>`
+      : `<span style="flex:1"></span>
+         <button class="btn" onclick="closeCreateDishModal()">取消</button>
+         <button class="btn btn-p" onclick="submitCreateDish()">保存</button>`;
+  }
+}
+function cdToggleNut(n){
+  if(!cdState)return;
+  const i = cdState.nuts.indexOf(n);
+  if(i>=0){
+    if(cdState.nuts.length>1) cdState.nuts.splice(i,1);
+  } else {
+    cdState.nuts.push(n);
+  }
+  renderCreateDishModal();
+}
+function cdAddStep(){ if(!cdState)return; cdState.steps.push(''); renderCreateDishModal(); }
+function cdDelStep(si){ if(!cdState)return; cdState.steps.splice(si,1); if(!cdState.steps.length)cdState.steps=['']; renderCreateDishModal(); }
+function cdUploadImage(e){
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{ if(cdState){ cdState.image=ev.target.result; renderCreateDishModal(); } };
+  r.readAsDataURL(f);
+}
+function submitCreateDish(){
+  if(!cdState)return;
+  const st=cdState;
+  const name=(st.name||'').trim();
+  if(!name){ alert('请输入菜品名称'); return; }
+
+  const isEdit = (st.editCi!==null && st.editDi!==null);
+  const isBkCtx = st.context==='breakfast';
+  // Duplicate-name check is SCOPED to the same library (breakfast vs non-breakfast).
+  // Same name is allowed across scopes so you can have both "牛奶" the breakfast item
+  // and some hypothetical "牛奶" non-breakfast dish.
+  const dup = allDishesFlat().find(it=>
+    it.name===name &&
+    (!!it.dish.isBreakfast === isBkCtx) &&
+    !(isEdit && it.ci===st.editCi && it.di===st.editDi)
+  );
+  if(dup){
+    alert((isBkCtx?'早餐':'非早餐')+'库已有同名菜品。请换个名字。');
+    return;
+  }
+
+  if(isEdit){
+    const d = lib[st.editCi]?.dishes?.[st.editDi];
+    if(!d){ alert('无法找到原菜品，修改失败'); closeCreateDishModal(); return; }
+    d.name = name;
+    d.nuts = (st.context==='breakfast' ? st.nuts.slice() : [(st.nuts[0]||st.targetNut||'protein')]);
+    d.image = st.image;
+    d.steps = st.steps.filter(s=>s && s.trim()).map(s=>s.trim());
+    if(st.context==='breakfast'){
+      d.isBreakfast = true;
+      d.bkKind = d.bkKind || 'main';
+      d.mealTag = 'any';
+      d.meatKind = null;
+    } else {
+      d.isBreakfast = false;
+      d.mealTag = st.mealTag;
+      d.meatKind = st.nuts.includes('protein') ? (st.targetMeat || null) : null;
+    }
+    savePlannerState();
+    closeCreateDishModal();
+    rLib();
+    return;
+  }
+
+  // create new
+  const dish = mkD(name);
+  dish.nuts = (st.context==='breakfast' ? st.nuts.slice() : [(st.nuts[0]||st.targetNut||'protein')]);
+  dish.image = st.image;
+  dish.steps = st.steps.filter(s=>s && s.trim()).map(s=>s.trim());
+  if(st.context==='breakfast'){
+    dish.isBreakfast = true;
+    dish.bkKind = 'main';
+    dish.mealTag = 'any';
+    dish.meatKind = null;
+  } else {
+    dish.isBreakfast = false;
+    dish.mealTag = st.mealTag;
+    dish.meatKind = st.nuts.includes('protein') ? (st.targetMeat || null) : null;
+  }
+  const targetCatName = st.context==='breakfast' ? '早餐通用' : '非早餐通用';
+  let targetCat = lib.find(c=>c.name===targetCatName);
+  if(!targetCat){
+    lib.push(mkC({name:targetCatName, dishes:[]}));
+    targetCat = lib[lib.length-1];
+  }
+  targetCat.dishes.push(dish);
+  savePlannerState();
+  closeCreateDishModal();
+  rLib();
+}
+
+function deleteDishFromEditModal(){
+  if(!cdState) return;
+  if(cdState.editCi===null || cdState.editDi===null) return;
+  const d = lib[cdState.editCi]?.dishes?.[cdState.editDi];
+  if(!d) return;
+  if(!confirm(`删除菜品「${d.name}」？`)) return;
+  lib[cdState.editCi].dishes.splice(cdState.editDi, 1);
+  savePlannerState();
+  closeCreateDishModal();
+  rLib();
+}
+
+
+function openDetail(ci,di){ openEditDishModal(ci,di); }
+function openEditDishModal(ci,di){
+  const d = lib[ci]?.dishes?.[di];
+  if(!d) return;
+  dci=ci; ddi=di;
+  const isBk = !!d.isBreakfast;
+  const nuts = (Array.isArray(d.nuts)&&d.nuts.length) ? d.nuts.slice() : ['protein'];
+  const steps = (Array.isArray(d.steps)&&d.steps.length) ? d.steps.slice() : [''];
+  cdState = {
+    context: isBk ? 'breakfast' : 'nonbreakfast',
+    targetNut: nuts[0] || 'protein',
+    targetMeat: d.meatKind || '',
+    name: d.name || '',
+    mealTag: d.mealTag || 'any',
+    nuts: nuts,
+    steps: steps.length ? steps : [''],
+    image: d.image || null,
+    bkKind: d.bkKind || 'main',
+    editCi: ci, editDi: di
+  };
+  document.getElementById('cd-modal').classList.add('open');
+  renderCreateDishModal();
+  setTimeout(()=>{ const el=document.getElementById('cd-name-inp'); if(el && el.focus) el.focus(); }, 40);
+}
 function closeDetail(){document.getElementById('d-ov').style.display='none';document.getElementById('d-pn').classList.remove('open');dci=null;ddi=null;}
 
-function pickerCatNames(meal,nc){
-  const exact=catNameFor(meal,nc);
-  return exact?['全部',exact]:['全部'];
-}
+function pickerCatNames(meal,nc){ return []; }
 function pickerDishList(meal,nc){
-  const exact=catNameFor(meal,nc);
-  const list=[];
-  lib.forEach((cat,ci)=>{
-    if(exact && cat.name!==exact)return;
-    cat.dishes.forEach((dish,di)=>list.push({ci,di,catName:cat.name,name:dish.name,dish}));
-  });
-  return list;
+  return dishesForMealAndNut(meal,nc).map(it=>({ci:it.ci,di:it.di,catName:it.cat.name,name:it.name,dish:it.dish}));
 }
 function openFoodPicker(day,meal,cat){
   pickerState={day,meal,cat,filter:'全部',kw:''};
@@ -1490,8 +3036,8 @@ function closeFoodPicker(){
   if(pn)pn.classList.remove('open');
   pickerState=null;
 }
-function setFoodPickerFilter(v){ if(!pickerState)return; pickerState.filter=v; renderFoodPicker(); }
-function setFoodPickerSearch(v){ if(!pickerState)return; pickerState.kw=v; renderFoodPicker(false); }
+function setFoodPickerFilter(v){ if(!pickerState)return; pickerState.filter=v; renderFoodPickerList(); }
+function setFoodPickerSearch(v){ if(!pickerState)return; pickerState.kw=v; renderFoodPickerList(); }
 function addFoodFromLibrary(ci,di){
   if(!pickerState||!plan)return;
   const {day,meal,cat}=pickerState;
@@ -1511,10 +3057,33 @@ function addFoodFromLibrary(ci,di){
   if(curTab==='plan')rPlan();
   if(curTab==='shop')rShop();
 }
-function renderFoodPicker(keepFocus=true){
+function renderFoodPicker(){
+  // v38: renders the stable shell (meta + search input + filter chips + list container).
+  // The search input is rendered ONCE here; further keystrokes only update the list
+  // via renderFoodPickerList() so focus/caret are preserved.
+  if(!pickerState)return;
+  const {day,meal,cat,kw}=pickerState;
+  const catNames=pickerCatNames(meal,cat);
+  const mealLabel=ML[meal]||meal;
+  const catLabel=NC[cat]||cat;
+  const chips=catNames.map(name=>`<button class="filter-chip" data-filter="${name}" onclick="setFoodPickerFilter('${name}')">${name}</button>`).join('');
+  const html=`<div class="pick-meta">${fmtDayWithDate(day)} · ${mealLabel} · ${catLabel}</div>
+    <div class="pick-search">
+      <input class="inp" id="pick-search" value="${kw||''}" placeholder="搜索菜名…" oninput="setFoodPickerSearch(this.value)">
+      <div class="filter-row" id="pick-filter-row">${chips}</div>
+      <div class="pick-count" id="pick-count">共 0 道</div>
+    </div>
+    <div id="pick-list-container"></div>`;
+  document.getElementById('pick-title').textContent='从食谱库选择';
+  document.getElementById('pick-body').innerHTML=html;
+  renderFoodPickerList();
+  setTimeout(()=>{const el=document.getElementById('pick-search');if(el)el.focus();},10);
+}
+function renderFoodPickerList(){
+  // v38: only updates the list container + count + filter chip active state.
+  // Does NOT touch the search input (keeps focus/caret intact while typing).
   if(!pickerState)return;
   const {day,meal,cat,filter,kw}=pickerState;
-  const catNames=pickerCatNames(meal,cat);
   const otherProteinMeal=(cat==='protein'&&(meal==='lunch'||meal==='dinner'))?(meal==='lunch'?'dinner':'lunch'):null;
   const blockedProteins=new Set(otherProteinMeal?(plan?.[day]?.[otherProteinMeal]?.protein||[]):[]);
   const list=pickerDishList(meal,cat).filter(item=>{
@@ -1523,33 +3092,94 @@ function renderFoodPicker(keepFocus=true){
     if(blockedProteins.has(item.name))return false;
     return true;
   });
-  const chips=catNames.map(name=>`<button class="filter-chip ${filter===name?'on':''}" onclick="setFoodPickerFilter('${name}')">${name}</button>`).join('');
-  const mealLabel=ML[meal]||meal;
-  const catLabel=NC[cat]||cat;
-  let html=`<div class="pick-meta">${fmtDayWithDate(day)} · ${mealLabel} · ${catLabel}</div>
-    <div class="pick-search">
-      <input class="inp" id="pick-search" value="${kw}" placeholder="搜索菜名…" oninput="setFoodPickerSearch(this.value)">
-      <div class="filter-row">${chips}</div>
-      <div class="pick-count">共 ${list.length} 道</div>
-    </div>`;
+  // Update filter chip active state without destroying them
+  const row=document.getElementById('pick-filter-row');
+  if(row){
+    row.querySelectorAll('.filter-chip').forEach(btn=>{
+      if(btn.dataset.filter===filter) btn.classList.add('on');
+      else btn.classList.remove('on');
+    });
+  }
+  const countEl=document.getElementById('pick-count');
+  if(countEl) countEl.textContent='共 '+list.length+' 道';
+  const container=document.getElementById('pick-list-container');
+  if(!container)return;
+  let html='';
   if(!list.length){
-    html+=`<div class="pick-empty">没有找到可选菜品，先去食谱库补充对应分类吧。</div>`;
+    html=`<div class="pick-empty">没有找到可选菜品，先去食谱库补充对应分类吧。</div>`;
   }else{
-    html+=`<div class="pick-list">`;
+    html=`<div class="pick-list">`;
     list.forEach(item=>{
-      html+=`<button class="pick-item" onclick="addFoodFromLibrary(${item.ci},${item.di})"><strong>${item.name}</strong><span class="pick-tag">${item.catName}</span></button>`;
+      const tagText = meal==='breakfast' ? NC[cat] : ((item.dish?.mealTag==="any"||!item.dish?.mealTag)?"通用":(item.dish.mealTag==="lunch"?"仅午":"仅晚"));
+      html+=`<button class="pick-item" onclick="addFoodFromLibrary(${item.ci},${item.di})"><strong>${item.name}</strong><span class="pick-tag">${tagText}</span></button>`;
     });
     html+=`</div>`;
   }
-  document.getElementById('pick-title').textContent='从食谱库选择';
-  document.getElementById('pick-body').innerHTML=html;
-  if(keepFocus){setTimeout(()=>{const el=document.getElementById('pick-search');if(el)el.focus();},10);}
+  container.innerHTML=html;
 }
 function delCurDish(){if(dci===null)return;if(!confirm(`删除「${lib[dci].dishes[ddi].name}」？`))return;lib[dci].dishes.splice(ddi,1);savePlannerState();closeDetail();rLib();}
 function rDetail(){
   const d=lib[dci]?.dishes[ddi];if(!d)return;
   document.getElementById('d-title').textContent=d.name;
-  let h=`<div class="d-sec"><h4>菜品图片</h4>
+  const nutsArr = dishNuts(d);
+  const mealTag = d.mealTag || 'any';
+  const isBk = !!d.isBreakfast;
+  const bkKind = d.bkKind || 'main';
+  const meatKind = d.meatKind;
+  
+  let h = `<div class="d-sec"><h4>菜品名称</h4>
+    <input class="inp" value="${(d.name||'').replace(/"/g,'&quot;')}" oninput="renameDish(this.value)" placeholder="菜品名称">
+  </div>`;
+
+  if(isBk){
+    // Breakfast dish editor — breakfast is managed by nutrition category only
+    h += `<div class="d-sec"><h4>早餐营养类型（可多选）</h4>
+      <div class="nut-multi">
+        <span class="nut-chk ${nutsArr.includes('protein')?'on':''}" onclick="toggleNut('protein')"><span class="chk-box"></span>蛋白质</span>
+        <span class="nut-chk ${nutsArr.includes('vegfruit')?'on':''}" onclick="toggleNut('vegfruit')"><span class="chk-box"></span>果蔬</span>
+        <span class="nut-chk ${nutsArr.includes('carb')?'on':''}" onclick="toggleNut('carb')"><span class="chk-box"></span>碳水</span>
+      </div>
+    </div>`;
+    h += `<div class="d-sec"><h4>改归非早餐</h4>
+      <button class="btn btn-xs" onclick="setBreakfast(false)">此菜改为非早餐菜品</button>
+      <div class="add-hint" style="margin-top:6px">若此菜也能午晚餐吃，可改归类</div>
+    </div>`;
+  } else {
+    // Lunch/dinner dish editor — no breakfast switch
+    h += `<div class="d-sec"><h4>餐次标签</h4>
+      <div class="meal-radio">
+        <label class="${mealTag==='any'?'on':''}" onclick="setMealTag('any')">通用（午/晚都可）</label>
+        <label class="${mealTag==='lunch'?'on':''}" onclick="setMealTag('lunch')">仅午餐</label>
+        <label class="${mealTag==='dinner'?'on':''}" onclick="setMealTag('dinner')">仅晚餐</label>
+      </div>
+    </div>`;
+
+    h += `<div class="d-sec"><h4>营养类型（可多选 · 多选即组合菜）</h4>
+      <div class="nut-multi">
+        <span class="nut-chk ${nutsArr.includes('protein')?'on':''}" onclick="toggleNut('protein')"><span class="chk-box"></span>蛋白质</span>
+        <span class="nut-chk ${nutsArr.includes('vegfruit')?'on':''}" onclick="toggleNut('vegfruit')"><span class="chk-box"></span>果蔬</span>
+        <span class="nut-chk ${nutsArr.includes('carb')?'on':''}" onclick="toggleNut('carb')"><span class="chk-box"></span>碳水</span>
+      </div>
+      ${nutsArr.length>1?'<div class="add-hint" style="margin-top:6px">已勾多项 · 这是组合菜（如鲍鱼鸡粥），生成食谱时会同时占用多个营养格</div>':''}
+    </div>`;
+
+    if(nutsArr.includes('protein')){
+      const meatOpts = getMeatKinds();
+      h += `<div class="d-sec"><h4>肉类子分类</h4>
+        <div class="meal-radio">`;
+      meatOpts.forEach(k=>{
+        const label = k;
+        const isOn = meatKind===k;
+        h += `<label class="${isOn?'on':''}" onclick="setMeatKind('${esc(k)}')">${label}</label>`;
+      });
+      h += `</div></div>`;
+    }
+    h += `<div class="d-sec"><h4>改归早餐</h4>
+      <button class="btn btn-xs" onclick="setBreakfast(true)">此菜改为早餐项目</button>
+    </div>`;
+  }
+
+  h+=`<div class="d-sec"><h4>菜品图片</h4>
     <div class="img-up" onclick="document.getElementById('imgf').click()">
       ${d.image?`<img src="${d.image}">`:''}
       <div class="img-up-lbl">${d.image?'点击更换':'📷 点击上传图片'}</div>
@@ -1567,6 +3197,72 @@ function rDetail(){
   h+=`</div><button class="btn btn-xs" style="margin-top:8px" onclick="addStep()">＋ 添加步骤</button></div>`;
   document.getElementById('d-body').innerHTML=h;
 }
+
+function setMeatKind(k){
+  const d=lib[dci]?.dishes[ddi];if(!d)return;
+  d.meatKind = k;
+  savePlannerState();rDetail();
+}
+
+function renameDish(v){
+  const d=lib[dci]?.dishes[ddi];if(!d)return;
+  d.name=(v||'').trim()||d.name;
+  document.getElementById('d-title').textContent=d.name;
+  savePlannerState();
+}
+function toggleNut(n){
+  const d=lib[dci]?.dishes[ddi];if(!d)return;
+  const cur=dishNuts(d);
+  const idx=cur.indexOf(n);
+  if(idx>=0){ if(cur.length>1) cur.splice(idx,1); else return; }
+  else cur.push(n);
+  d.nuts=cur;
+  savePlannerState();rDetail();
+}
+function setMealTag(t){
+  const d=lib[dci]?.dishes[ddi];if(!d)return;
+  d.mealTag=t;
+  savePlannerState();rDetail();
+}
+function moveCurrentDishToCategory(targetCatName,overrides={}){
+  const current=lib[dci]?.dishes?.[ddi];
+  if(!current)return null;
+  const clone={...current,...overrides};
+  let targetIndex=lib.findIndex(c=>c.name===targetCatName);
+  if(targetIndex<0){lib.push(mkC({name:targetCatName,dishes:[]}));targetIndex=lib.length-1;}
+  const existingIndex=lib[targetIndex].dishes.findIndex(x=>x.name===clone.name);
+  if(existingIndex>=0){
+    lib[targetIndex].dishes[existingIndex]={...lib[targetIndex].dishes[existingIndex],...clone};
+  }else{
+    lib[targetIndex].dishes.push(clone);
+  }
+  lib[dci].dishes.splice(ddi,1);
+  dci=targetIndex;
+  ddi=existingIndex>=0?existingIndex:lib[targetIndex].dishes.length-1;
+  return lib[dci].dishes[ddi];
+}
+function setBreakfast(v){
+  const d=lib[dci]?.dishes[ddi];if(!d)return;
+  const nuts=dishNuts(d).filter(n=>NUT.includes(n));
+  const primary= nuts[0] || 'protein';
+  const meta=categoryMetaByName(lib[dci]?.name);
+  if(v){
+    const target=catNameFor('breakfast',primary);
+    if(meta?.meal!=='breakfast') moveCurrentDishToCategory(target,{isBreakfast:true,bkKind:d.bkKind||bkKindFromNut(primary),mealTag:'any',meatKind:null,nuts:nuts.length?nuts:[primary]});
+    else { d.isBreakfast=true; d.bkKind=d.bkKind||bkKindFromNut(primary); }
+  }else{
+    const target=catNameFor('other',primary);
+    if(meta?.meal==='breakfast') moveCurrentDishToCategory(target,{isBreakfast:false,mealTag:d.mealTag||'any',nuts:nuts.length?nuts:[primary]});
+    else d.isBreakfast=false;
+  }
+  savePlannerState();rDetail();
+}
+function setBkKind(k){
+  const d=lib[dci]?.dishes[ddi];if(!d)return;
+  d.bkKind=k;
+  savePlannerState();rDetail();
+}
+
 function upImg(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{lib[dci].dishes[ddi].image=ev.target.result;savePlannerState();rDetail();};r.readAsDataURL(f);}
 function addIng(){lib[dci].dishes[ddi].ingredients.push({name:'',amount:''});savePlannerState();rDetail();}
 function delIng(ii){lib[dci].dishes[ddi].ingredients.splice(ii,1);savePlannerState();rDetail();}
@@ -1589,7 +3285,7 @@ function rPlan(){
   const parts=[];
   if(genError)parts.push(`<div class="err-box">⚠️ ${genError}</div>`);
   if(![2,3].includes(people)) people=3;
-  let segs=[2,3].map(n=>`<button class="seg-btn ${people===n?'on':''}" onclick="people=${n};savePlannerState();rPlan()">${n}人</button>`).join('');
+  let segs=[2,3].map(n=>`<button class="seg-btn ${people===n?'on':''}" onclick="setPeople(${n})">${n}人</button>`).join('');
   let dtgls=DAY_S.map((d,i)=>`<button class="dtgl ${buyDays.includes(i)?'on':''}" onclick="toggleBD(${i})">${d}</button>`).join('');
   parts.push(`<div class="settings-bar">
     <div class="settings-main">
@@ -1603,7 +3299,7 @@ function rPlan(){
     </div>
   </div>`);
   parts.push(`<div class="gen-bar gen-tip">
-    <p>${generating?'正在排菜…':plan?'点「＋」从食谱库选择，点「✎」手动添加新菜名，× 可删除':'根据营养分类和家庭人数生成七天食谱'}</p>
+    <p>${generating?'正在排菜…':plan?'点「＋」从食谱库选择，点「✎」手动添加新菜名，× 可删除':'根据早餐/午餐/晚餐 × 营养分类生成七天食谱'}</p>
   </div>`);
   if(generating&&!plan){el.innerHTML=parts.join('')+`<div class="loading"><span class="spin"></span>正在为这周排菜，请稍候…</div>`;return;}
   if(plan){
@@ -1645,6 +3341,18 @@ function rPlan(){
   }
   el.innerHTML=parts.join('');
 }
+function setPeople(n){
+  const next=Number(n);
+  if(![2,3].includes(next))return;
+  if(people===next){rPlan();return;}
+  people=next;
+  savePlannerState();
+  if(plan){
+    genPlan();
+  }else{
+    rPlan();
+  }
+}
 function toggleBD(i){const idx=buyDays.indexOf(i);if(idx>=0){if(buyDays.length>1)buyDays.splice(idx,1);}else buyDays.push(i);buyDays.sort((a,b)=>a-b);savePlannerState();rPlan();if(curTab==='shop')rShop();}
 function startEdit(d,m,c){openFoodPicker(d,m,c);}
 function okFood(d,m,c){}
@@ -1655,11 +3363,26 @@ function ensureOtherCategory(nut){
   if(idx<0){lib.push(mkC({name,dishes:[]}));idx=lib.length-1;}
   return idx;
 }
-function collectManualDish(name,nut){
+function ensureMealCategory(meal,nut){
+  const name=catNameFor(meal,nut);
+  let idx=lib.findIndex(c=>c.name===name);
+  if(idx<0){lib.push(mkC({name,dishes:[]}));idx=lib.length-1;}
+  return idx;
+}
+function collectManualDish(name,nut,meal){
   const clean=(name||'').trim();
   if(!clean)return;
-  const ci=ensureOtherCategory(nut);
-  if(!lib[ci].dishes.some(d=>d.name===clean))lib[ci].dishes.push(mkD(clean));
+  const isBk=meal==='breakfast';
+  const ci=isBk?ensureMealCategory('breakfast',nut):ensureOtherCategory(nut);
+  if(!lib[ci].dishes.some(d=>d.name===clean)){
+    const dish=mkD(clean);
+    dish.nuts=[nut];
+    dish.isBreakfast=isBk;
+    dish.bkKind=isBk?bkKindFromNut(nut):(dish.bkKind||'main');
+    dish.mealTag='any';
+    dish.meatKind=null;
+    lib[ci].dishes.push(dish);
+  }
 }
 function addManualFood(day,meal,cat){
   if(!plan)return;
@@ -1680,7 +3403,7 @@ function addManualFood(day,meal,cat){
     }
     if(!plan[day][meal][cat].includes(name)){
       plan[day][meal][cat].push(name);
-      collectManualDish(name,cat);
+      // v38: manual plan dishes DO NOT persist into lib.
       added.push(name);
     }
   }
@@ -1696,7 +3419,22 @@ function dishNames(catName){
   return cat?cat.dishes.map(d=>d.name):[];
 }
 function dishNamesFor(meal,nut){
-  return dishNames(catNameFor(meal,nut));
+  return dishesForMealAndNut(meal,nut).map(it=>it.name);
+}
+function breakfastNamesForKind(kind){
+  const groups=breakfastDishesByKind();
+  return (groups[kind]||[]).map(it=>it.name);
+}
+function findDishByName(name, isBreakfastScope){
+  // When isBreakfastScope is true/false, prefer the matching scope;
+  // if isBreakfastScope is null/undefined, fall back to the first match.
+  if(isBreakfastScope===true || isBreakfastScope===false){
+    for(const it of allDishesFlat()){
+      if(it.name===name && !!it.dish.isBreakfast===isBreakfastScope) return it.dish;
+    }
+  }
+  for(const it of allDishesFlat()){ if(it.name===name) return it.dish; }
+  return null;
 }
 function shuffle(arr){
   const a=[...arr];
@@ -1735,52 +3473,151 @@ function normalizeMeal(meal){
 }
 function buildLocalPlan(){
   const usedWeek=new Set();
-  const pickers={
-    breakfast:{
-      protein:makePicker(dishNamesFor('breakfast','protein'),usedWeek),
-      vegfruit:makePicker(dishNamesFor('breakfast','vegfruit'),usedWeek),
-      carb:makePicker(dishNamesFor('breakfast','carb'),usedWeek)
-    },
-    lunch:{
-      protein:makePicker(dishNamesFor('lunch','protein'),usedWeek),
-      vegfruit:makePicker(dishNamesFor('lunch','vegfruit'),usedWeek),
-      carb:makePicker(dishNamesFor('lunch','carb'),usedWeek)
-    },
-    dinner:{
-      protein:makePicker(dishNamesFor('dinner','protein'),usedWeek),
-      vegfruit:makePicker(dishNamesFor('dinner','vegfruit'),usedWeek),
-      carb:makePicker(dishNamesFor('dinner','carb'),usedWeek)
+  const breakfastP=makePicker(dishNamesFor('breakfast','protein'),usedWeek);
+  const breakfastV=makePicker(dishNamesFor('breakfast','vegfruit'),usedWeek);
+  const breakfastC=makePicker(dishNamesFor('breakfast','carb'),usedWeek);
+
+  const lunchVegNames=dishNamesFor('lunch','vegfruit');
+  const lunchCarbNames=dishNamesFor('lunch','carb');
+  const dinnerVegNames=dishNamesFor('dinner','vegfruit');
+  const dinnerCarbNames=dishNamesFor('dinner','carb');
+
+  const lunchV=makePicker(lunchVegNames,usedWeek);
+  const lunchC=makePicker(lunchCarbNames,usedWeek);
+  const dinnerV=makePicker(dinnerVegNames,usedWeek);
+  const dinnerC=makePicker(dinnerCarbNames,usedWeek);
+
+  // Protein pickers by meat kind
+  function buildMeatPickers(meal){
+    const groups = proteinDishesByMeat(meal);
+    const pickers = {};
+    for(const k of Object.keys(groups)){
+      pickers[k] = makePicker(groups[k].map(it=>it.name), usedWeek);
     }
-  };
+    return pickers;
+  }
+  const lunchMeatPickers = buildMeatPickers('lunch');
+  const dinnerMeatPickers = buildMeatPickers('dinner');
+
+  // weeklyMeatUsed: how many times each meat kind has been used across the week  
+  const weeklyMeatUsed = {};
+  for(const k of getMeatKinds()) weeklyMeatUsed[k]=0;
+
+  function pickProteins(meal, count, blockSet){
+    // STRICT PRIORITY RULES (top = can be relaxed, bottom = must hold):
+    //  SOFT-1: avoid repeating meat kind within this meal
+    //  SOFT-2: avoid names in blockSet (cross-meal same-day dedup)
+    //  SOFT-3: prefer dishes less-used this week
+    //  HARD:   no duplicate names within this meal's picked list
+    //  HARD:   return exactly `count` items if pool is large enough
+    //
+    // All protein dishes tagged for this meal (meat + non-meat like 豆腐)
+    const pool = dishesForMealAndNut(meal,'protein').map(it=>({
+      name: it.name,
+      meatKind: it.dish.meatKind || inferMeatKind(it.name) || null
+    }));
+    if(!pool.length || count<=0) return [];
+
+    const picked = [];
+    const usedKinds = new Set();
+    const pickedNames = new Set();
+
+    // Try in 4 passes, each progressively relaxing soft rules:
+    //   pass 0: avoid kind-repeat + avoid blockSet
+    //   pass 1: allow kind-repeat + avoid blockSet
+    //   pass 2: avoid kind-repeat + allow blockSet
+    //   pass 3: allow kind-repeat + allow blockSet
+    for(let pass=0; pass<4 && picked.length<count; pass++){
+      const relaxKind = (pass===1 || pass===3);
+      const relaxBlock = (pass===2 || pass===3);
+      // Sort candidates by: (not in blockSet) -> (kind not used) -> (less weekly use) -> random
+      const candidates = pool
+        .filter(c=>!pickedNames.has(c.name))
+        .filter(c=>relaxKind || !c.meatKind || !usedKinds.has(c.meatKind))
+        .filter(c=>relaxBlock || !blockSet.has(c.name))
+        .sort((a,b)=>{
+          const ua = weeklyMeatUsed[a.meatKind||'_']||0;
+          const ub = weeklyMeatUsed[b.meatKind||'_']||0;
+          if(ua!==ub) return ua-ub;
+          return Math.random()-0.5;
+        });
+      for(const c of candidates){
+        if(picked.length>=count) break;
+        if(pickedNames.has(c.name)) continue;
+        if(!relaxKind && c.meatKind && usedKinds.has(c.meatKind)) continue;
+        picked.push(c.name);
+        pickedNames.add(c.name);
+        if(c.meatKind){
+          usedKinds.add(c.meatKind);
+          weeklyMeatUsed[c.meatKind] = (weeklyMeatUsed[c.meatKind]||0) + 1;
+        }
+      }
+    }
+    return picked;
+  }
+
   const counts={
     2:{breakfast:{protein:1,vegfruit:1,carb:1},lunch:{protein:1,vegfruit:1,carb:1},dinner:{protein:1,vegfruit:1,carb:1}},
     3:{breakfast:{protein:1,vegfruit:1,carb:1},lunch:{protein:2,vegfruit:1,carb:1},dinner:{protein:2,vegfruit:1,carb:1}}
   }[people]||{breakfast:{protein:1,vegfruit:1,carb:1},lunch:{protein:2,vegfruit:1,carb:1},dinner:{protein:2,vegfruit:1,carb:1}};
-  return DAYS.map((_,day)=>{
-    const breakfastLocal=new Set();
-    const lunchLocal=new Set();
-    const dinnerLocal=new Set();
-    const lunchProtein=pickers.lunch.protein(counts.lunch.protein,lunchLocal);
-    const dinnerProteinBlock=new Set(lunchProtein);
-    const dinnerProtein=pickers.dinner.protein(counts.dinner.protein,dinnerProteinBlock);
-    return {
-      day,
-      breakfast:{
-        protein:pickers.breakfast.protein(counts.breakfast.protein,breakfastLocal),
-        vegfruit:pickers.breakfast.vegfruit(counts.breakfast.vegfruit,breakfastLocal),
-        carb:pickers.breakfast.carb(counts.breakfast.carb,breakfastLocal)
-      },
-      lunch:{
-        protein:lunchProtein,
-        vegfruit:pickers.lunch.vegfruit(counts.lunch.vegfruit,lunchLocal),
-        carb:pickers.lunch.carb(counts.lunch.carb,lunchLocal)
-      },
-      dinner:{
-        protein:dinnerProtein,
-        vegfruit:pickers.dinner.vegfruit(counts.dinner.vegfruit,dinnerLocal),
-        carb:pickers.dinner.carb(counts.dinner.carb,dinnerLocal)
+
+  function expandCombo(mealObj,targetCounts,isBreakfastScope){
+    for(const n of NUT){
+      for(const name of [...(mealObj[n]||[])]){
+        const dish=findDishByName(name, isBreakfastScope);
+        if(!dish)continue;
+        const nts=dishNuts(dish);
+        if(nts.length<=1)continue;
+        for(const extra of nts){
+          if(extra===n)continue;
+          if(!mealObj[extra])mealObj[extra]=[];
+          const maxCount=targetCounts?.[extra] ?? Infinity;
+          if(mealObj[extra].length>=maxCount)continue;
+          if(!mealObj[extra].includes(name))mealObj[extra].push(name);
+        }
       }
+    }
+  }
+  function trimMealToCounts(mealObj,targetCounts){
+    for(const n of NUT){
+      const maxCount=targetCounts?.[n] ?? Infinity;
+      if(Array.isArray(mealObj[n]) && mealObj[n].length>maxCount){
+        mealObj[n]=mealObj[n].slice(0,maxCount);
+      }
+    }
+  }
+
+  return DAYS.map((_,day)=>{
+    const bkLocal=new Set();
+    const breakfast={
+      protein:breakfastP(counts.breakfast.protein,bkLocal),
+      vegfruit:breakfastV(counts.breakfast.vegfruit,bkLocal),
+      carb:breakfastC(counts.breakfast.carb,bkLocal)
     };
+
+    const lunchBlock = new Set();
+    const lunchProteins = pickProteins('lunch', counts.lunch.protein, lunchBlock);
+    const dinnerBlock = new Set(lunchProteins);
+    const dinnerProteins = pickProteins('dinner', counts.dinner.protein, dinnerBlock);
+    const lunchLocal = new Set();
+    const dinnerLocal = new Set();
+    const lunch={
+      protein:lunchProteins,
+      vegfruit:lunchV(counts.lunch.vegfruit,lunchLocal),
+      carb:lunchC(counts.lunch.carb,lunchLocal)
+    };
+    const dinner={
+      protein:dinnerProteins,
+      vegfruit:dinnerV(counts.dinner.vegfruit,dinnerLocal),
+      carb:dinnerC(counts.dinner.carb,dinnerLocal)
+    };
+    // Only breakfast may have combo dishes now. Non-breakfast dishes are strictly
+    // single-nutrition, so no cross-category expansion for lunch/dinner.
+    expandCombo(breakfast,counts.breakfast,true);
+    trimMealToCounts(breakfast,counts.breakfast);
+    trimMealToCounts(lunch,counts.lunch);
+    trimMealToCounts(dinner,counts.dinner);
+    return{day,breakfast,lunch,dinner};
   }).map(d=>({
     day:d.day,
     breakfast:normalizeMeal(d.breakfast),
@@ -1905,5 +3742,29 @@ applyAppTitle();
 render();
 initFirebaseSync();
 </script>
+
+<div id="cd-modal" class="cd-modal">
+  <div class="cd-modal-box">
+    <div class="cd-modal-hd">
+      <h3 id="cd-modal-title">新增菜品</h3>
+      <button class="cd-close" onclick="closeCreateDishModal()">✕</button>
+    </div>
+    <div class="cd-modal-body" id="cd-modal-body"></div>
+    <div class="cd-modal-ft" id="cd-modal-ft">
+      <button class="btn" onclick="closeCreateDishModal()">取消</button>
+      <button class="btn btn-p" onclick="submitCreateDish()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="help-modal" class="help-modal">
+  <div class="help-modal-box">
+    <div class="help-modal-hd">
+      <h3>使用说明</h3>
+      <button class="help-modal-close" onclick="closeHelp()">✕</button>
+    </div>
+    <div class="help-modal-body" id="help-modal-body"></div>
+  </div>
+</div>
 </body>
 </html>
